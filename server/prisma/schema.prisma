@@ -8,12 +8,175 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
+// Prisma 7: the connection URL lives in prisma.config.ts, not here.
 datasource db {
   provider = "postgresql"
 }
 
+enum FoodTag {
+  meat
+  poultry
+  fish
+  shellfish
+  dairy
+  eggs
+  honey
+  peanuts
+  tree_nuts
+  gluten
+  soy
+  sesame
+
+  @@map("food_tag")
+}
+
+enum RestrictionSeverity {
+  only_me
+  whole_event
+
+  @@map("restriction_severity")
+}
+
+enum MemberRole {
+  host
+  guest
+
+  @@map("member_role")
+}
+
 model User {
-  id    Int    @id @default(autoincrement())
-  email String @unique
-  name  String?
+  id          Int    @id @default(autoincrement())
+  firebaseUid String @unique @map("firebase_uid")
+  email       String
+  name        String
+
+  restrictions  UserRestriction[]
+  memberships   EventMember[]
+  votes         Vote[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model UserRestriction {
+  userId   Int                 @map("user_id")
+  tag      FoodTag
+  severity RestrictionSeverity
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, tag])
+  @@map("user_restrictions")
+}
+
+model Event {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  location    String?
+  startTime   DateTime  @map("start_time") @db.Timestamptz(6)
+  inviteCode  String    @unique @map("invite_code")
+  // NULL = active; set when the host cancels. Clear it to un-cancel.
+  cancelledAt DateTime? @map("cancelled_at") @db.Timestamptz(6)
+
+  members       EventMember[]
+  categories    Category[]
+  notifications Notification[]
+
+  @@map("events")
+}
+
+model EventMember {
+  eventId Int        @map("event_id")
+  userId  Int        @map("user_id")
+  role    MemberRole @default(guest)
+
+  event  Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  claims Claim[]
+
+  @@id([eventId, userId])
+  @@map("event_members")
+}
+
+model Category {
+  id          Int    @id @default(autoincrement())
+  eventId     Int    @map("event_id")
+  name        String
+  targetCount Int    @map("target_count")
+
+  event  Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  claims Claim[]
+
+  @@unique([eventId, name])
+  @@unique([id, eventId])
+  @@map("categories")
+}
+
+model Claim {
+  id         Int       @id @default(autoincrement())
+  categoryId Int       @map("category_id")
+  eventId    Int       @map("event_id")
+  userId     Int       @map("user_id")
+  dishName   String    @map("dish_name")
+  notes      String?
+  contains   FoodTag[] @default([])
+
+  category Category    @relation(fields: [categoryId, eventId], references: [id, eventId], onDelete: Cascade)
+  member   EventMember @relation(fields: [eventId, userId], references: [eventId, userId], onDelete: Cascade)
+  polls    Poll[]
+
+  @@index([contains], type: Gin)
+  @@map("claims")
+}
+
+model Poll {
+  id       Int     @id @default(autoincrement())
+  claimId  Int     @map("claim_id")
+  question String
+  closed   Boolean @default(false)
+
+  claim   Claim        @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  options PollOption[]
+
+  @@map("polls")
+}
+
+model PollOption {
+  id     Int    @id @default(autoincrement())
+  pollId Int    @map("poll_id")
+  label  String
+
+  poll  Poll   @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes Vote[]
+
+  @@unique([id, pollId])
+  @@map("poll_options")
+}
+
+model Vote {
+  pollId   Int @map("poll_id")
+  userId   Int @map("user_id")
+  optionId Int @map("option_id")
+
+  option PollOption @relation(fields: [optionId, pollId], references: [id, pollId], onDelete: Cascade)
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([pollId, userId])
+  @@map("votes")
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  eventId   Int?     @map("event_id")
+  message   String
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event Event? @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("notifications")
 }
