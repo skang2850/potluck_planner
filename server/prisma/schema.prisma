@@ -14,13 +14,17 @@ datasource db {
 }
 
 enum FoodTag {
-  meat
+  beef
+  pork
   poultry
+  other_meat   // lamb, goat, game
   fish
   shellfish
+  gelatin
   dairy
   eggs
   honey
+  alcohol
   peanuts
   tree_nuts
   gluten
@@ -51,11 +55,23 @@ model User {
   name        String
 
   restrictions  UserRestriction[]
+  customRestrictions UserCustomRestriction[]
   memberships   EventMember[]
   votes         Vote[]
   notifications Notification[]
 
   @@map("users")
+}
+
+model UserCustomRestriction {
+  userId   Int                 @map("user_id")
+  label    String              // normalized: trimmed + lowercased
+  severity RestrictionSeverity
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, label])
+  @@map("user_custom_restrictions")
 }
 
 model UserRestriction {
@@ -121,12 +137,15 @@ model Claim {
   dishName   String    @map("dish_name")
   notes      String?
   contains   FoodTag[] @default([])
+  containsCustom String[]  @default([]) @map("contains_custom")
+  ingredients String[] @default([])
 
   category Category    @relation(fields: [categoryId, eventId], references: [id, eventId], onDelete: Cascade)
   member   EventMember @relation(fields: [eventId, userId], references: [eventId, userId], onDelete: Cascade)
   polls    Poll[]
 
   @@index([contains], type: Gin)
+  @@index([containsCustom], type: Gin)
   @@map("claims")
 }
 
