@@ -95,7 +95,7 @@ This starts both dev servers in one terminal. Check that everything is connected
 
 - http://localhost:5173: the React app
 - http://localhost:3000/api/health should return `{"ok":true}` (Express is running)
-- http://localhost:3000/api/users should return `[]` (Express can query the database)
+- http://localhost:3000/api/me should return `[]` (Express can query the database)
 
 Press `Ctrl+C` to stop both servers.
 

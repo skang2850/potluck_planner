@@ -3,7 +3,8 @@
   "private": true,
   "workspaces": [
     "client",
-    "server"
+    "server",
+    "shared"
   ],
   "version": "1.0.0",
   "description": "This is our CS409 Final Project, Potluck Planner!",
