@@ -118,7 +118,7 @@ model EventMember {
 model Category {
   id          Int    @id @default(autoincrement())
   eventId     Int    @map("event_id")
-  name        String
+  name        String @db.Citext
   targetCount Int    @map("target_count")
 
   event  Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)

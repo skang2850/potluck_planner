@@ -18,9 +18,13 @@ declare global {
 const DEV_AUTH_BYPASS = process.env.DEV_AUTH_BYPASS === "true";
 if (DEV_AUTH_BYPASS) {
   if (process.env.NODE_ENV === "production") {
-    throw new Error("DEV_AUTH_BYPASS must not be enabled when NODE_ENV=production");
+    throw new Error(
+      "DEV_AUTH_BYPASS must not be enabled when NODE_ENV=production",
+    );
   }
-  console.warn("⚠️  DEV_AUTH_BYPASS is on: X-Dev-Uid header skips token verification");
+  console.warn(
+    "⚠️  DEV_AUTH_BYPASS is on: X-Dev-Uid header skips token verification",
+  );
 }
 
 type Identity = { uid: string; email?: string; name?: string; dev?: true };
@@ -44,18 +48,42 @@ async function identify(req: Request): Promise<Identity | null> {
 
 // Verifies the caller and attaches the matching database user,
 // creating the row on the user's first request.
-export async function requireAuth(req: Request, res: Response, next: NextFunction) {
+export async function requireAuth(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   const identity = await identify(req);
   if (!identity) {
     return res.status(401).json({ error: "Missing or invalid token" });
   }
+  req.user = await findOrCreateUser(identity);
+  next();
+}
 
+// Like requireAuth, but lets signed-out requests through with req.user unset.
+// For pages anyone can see, like invite previews. A missing or invalid token counts as signed out.
+export async function optionalAuth(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+) {
+  const identity = await identify(req);
+  if (identity) req.user = await findOrCreateUser(identity);
+  next();
+}
+
+// Returns the database user for this identity, creating the row the first time.
+async function findOrCreateUser(identity: Identity): Promise<User> {
   // Only dev-bypass users get a placeholder email; a real Firebase account
   // without one (e.g. phone sign-in) is stored with an empty email.
-  const email = identity.dev ? `${identity.uid}@dev.local` : (identity.email ?? "");
+  const email = identity.dev
+    ? `${identity.uid}@dev.local`
+    : (identity.email ?? "");
 
-  // Read first so the common case is a single SELECT with no write.
-  let user = await prisma.user.findUnique({ where: { firebaseUid: identity.uid } });
+  let user = await prisma.user.findUnique({
+    where: { firebaseUid: identity.uid },
+  });
   if (!user) {
     // First request from this user. If two first requests race, one create fails on
     // the unique firebaseUid (P2002); that request just reads the row the other made.
@@ -68,20 +96,28 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
         },
       });
     } catch (e) {
-      if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
-      user = await prisma.user.findUniqueOrThrow({ where: { firebaseUid: identity.uid } });
+      if (!(
+        e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002"
+      ))
+        throw e;
+      user = await prisma.user.findUniqueOrThrow({
+        where: { firebaseUid: identity.uid },
+      });
     }
   } else if (!identity.dev && identity.email && user.email !== email) {
     // Keep email in sync with Firebase; leave name alone so edits made in the app stick.
     // Dev-bypass requests leave existing (seeded) rows untouched.
-    user = await prisma.user.update({ where: { id: user.id }, data: { email } });
+    user = await prisma.user.update({
+      where: { id: user.id },
+      data: { email },
+    });
   }
-  req.user = user;
-  next();
+  return user;
 }
 
 // For use inside handlers: returns req.user, or throws if requireAuth didn't run.
 export function currentUser(req: Request): User {
-  if (!req.user) throw new Error("currentUser() called on a route without requireAuth");
+  if (!req.user)
+    throw new Error("currentUser() called on a route without requireAuth");
   return req.user;
 }

@@ -17,7 +17,11 @@ async function main() {
 
   // No restrictions. Hosts both events.
   const alice = await prisma.user.create({
-    data: { firebaseUid: "seed-alice", email: "alice@example.com", name: "Alice" },
+    data: {
+      firebaseUid: "seed-alice",
+      email: "alice@example.com",
+      name: "Alice",
+    },
   });
 
   // whole_event peanut allergy → triggers event-wide conflicts.
@@ -40,7 +44,15 @@ async function main() {
       name: "Carol",
       restrictions: {
         create: (
-          ["beef", "pork", "poultry", "other_meat", "fish", "shellfish", "gelatin"] as const
+          [
+            "beef",
+            "pork",
+            "poultry",
+            "other_meat",
+            "fish",
+            "shellfish",
+            "gelatin",
+          ] as const
         ).map((tag) => ({
           tag,
           severity: "only_me" as const,
@@ -83,7 +95,8 @@ async function main() {
     },
     include: { categories: true },
   });
-  const fgCat = (name: string) => friendsgiving.categories.find((c) => c.name === name)!.id;
+  const fgCat = (name: string) =>
+    friendsgiving.categories.find((c) => c.name === name)!.id;
 
   // Mains: 1 of 2, and the only main has poultry, so Carol has nothing to eat
   // → diet gap plus a personal (only_me) conflict.
@@ -170,11 +183,14 @@ async function main() {
     data: {
       claimId: cider.id,
       question: "Which cider?",
-      options: { create: [{ label: "Dry" }, { label: "Sweet" }, { label: "Spiced" }] },
+      options: {
+        create: [{ label: "Dry" }, { label: "Sweet" }, { label: "Spiced" }],
+      },
     },
     include: { options: true },
   });
-  const ciderOpt = (label: string) => ciderPoll.options.find((o) => o.label === label)!.id;
+  const ciderOpt = (label: string) =>
+    ciderPoll.options.find((o) => o.label === label)!.id;
   await prisma.vote.createMany({
     data: [
       { pollId: ciderPoll.id, userId: alice.id, optionId: ciderOpt("Spiced") },

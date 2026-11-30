@@ -153,9 +153,9 @@ To browse local data in a GUI:
 **Import the shared Prisma client** from `db.ts` instead of creating a new `PrismaClient`:
 
 ```ts
-import { prisma } from './db.js';
+import { prisma } from "./db.js";
 
-app.get('/api/users', async (_req, res) => {
+app.get("/api/users", async (_req, res) => {
   res.json(await prisma.user.findMany());
 });
 ```
