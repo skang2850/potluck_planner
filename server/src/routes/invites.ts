@@ -5,6 +5,7 @@ import { currentUser, optionalAuth, requireAuth } from "../middleware/auth.js";
 import { getMembership, HttpError } from "../middleware/event.js";
 import { toEventInfo, toEventSummary } from "../serializers.js";
 import type { InvitePreview } from "@potluck/shared";
+import { onMemberJoined } from "../hooks/dietary.js";
 
 // Anyone with the link can preview; joining requires signing in. The caller isn't a member yet,
 // so these routes can't use requireMember. Mounted before the global requireAuth (see index.ts).
@@ -67,7 +68,7 @@ router.post("/:code/join", requireAuth, async (req, res) => {
     return res.json(toEventSummary(event, existing.role));
   }
 
-  // TODO(Person 3): call the member-joined hook here (only runs for new members).
+  await onMemberJoined(event.id, user.id);
   res.status(201).json(toEventSummary(event, "guest"));
 });
 
