@@ -71,6 +71,16 @@ function unique(values: string[]): boolean {
   return new Set(values).size === values.length;
 }
 
+// One conflict on a dish card, as seen by the current viewer. Anonymous:
+// it names the item, never the person.
+//   scope "event": someone marked it whole_event, so it's flagged for everyone.
+//   scope "you":   the viewer's own only_me restriction.
+export type DishConflict = {
+  kind: "tag" | "custom";
+  item: string; // a FoodTag value, or a lowercase custom label
+  scope: "event" | "you";
+};
+
 // Response for both GET and PUT. Sorted by tag / label.
 export type MyRestrictions = {
   tags: { tag: FoodTag; severity: RestrictionSeverity }[];
