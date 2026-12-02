@@ -26,6 +26,57 @@ export type FoodTag = z.infer<typeof FoodTag>;
 
 export type MemberRole = Enums.MemberRole;
 
+// only_me: just I avoid it. whole_event: nobody should bring it (e.g. airborne allergy).
+export const RestrictionSeverity = z.enum(Enums.RestrictionSeverity);
+export type RestrictionSeverity = z.infer<typeof RestrictionSeverity>;
+
+// ---------------------------------------------------------------------------
+// Dietary restrictions: GET and PUT /api/me/restrictions
+// ---------------------------------------------------------------------------
+
+// Free-text restrictions for anything FoodTag doesn't cover (e.g. "mushrooms").
+// Stored trimmed and lowercased; the database rejects anything else.
+export const CustomRestrictionLabel = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1)
+  .max(50)
+  .refine((label) => !FoodTag.safeParse(label).success, {
+    message: "Use the built-in tag instead of a custom label",
+  });
+
+// PUT body. Replaces the caller's whole list; send empty arrays to clear it.
+export const PutRestrictionsBody = z.object({
+  tags: z
+    .array(z.object({ tag: FoodTag, severity: RestrictionSeverity }))
+    .refine((items) => unique(items.map((i) => i.tag)), {
+      message: "Each tag may appear only once",
+    }),
+  custom: z
+    .array(
+      z.object({
+        label: CustomRestrictionLabel,
+        severity: RestrictionSeverity,
+      }),
+    )
+    .max(30)
+    .refine((items) => unique(items.map((i) => i.label)), {
+      message: "Each custom label may appear only once",
+    }),
+});
+export type PutRestrictionsBody = z.infer<typeof PutRestrictionsBody>;
+
+function unique(values: string[]): boolean {
+  return new Set(values).size === values.length;
+}
+
+// Response for both GET and PUT. Sorted by tag / label.
+export type MyRestrictions = {
+  tags: { tag: FoodTag; severity: RestrictionSeverity }[];
+  custom: { label: string; severity: RestrictionSeverity }[];
+};
+
 // ---------------------------------------------------------------------------
 // Responses (dates are ISO strings, because that's what arrives over JSON)
 // ---------------------------------------------------------------------------

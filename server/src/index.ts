@@ -14,6 +14,7 @@ import categoryItemRouter from "./routes/categories.js";
 import claimItemRouter from "./routes/claims.js";
 import pollsRouter from "./routes/polls.js";
 import invitesRouter from "./routes/invites.js";
+import restrictionsRouter from "./routes/restrictions.js";
 
 const app = express();
 const clientOrigin = process.env.CLIENT_ORIGIN;
@@ -27,6 +28,7 @@ app.get("/api/health", (_req, res) => res.json({ ok: true }));
 // Mounted before requireAuth: invite previews are public, so the router handles auth per route.
 app.use("/api/invites", invitesRouter);
 app.use("/api", requireAuth);
+app.use("/api/me/restrictions", restrictionsRouter);
 app.use("/api/me", meRouter);
 app.use("/api/events", eventsRouter);
 app.use("/api/categories", categoryItemRouter);
