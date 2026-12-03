@@ -194,7 +194,22 @@ All routes are under `/api` and need a signed-in user (a Firebase ID token in `A
 | `GET`    | `/api/invites/:code`                 | Anyone (sign-in optional) | Preview; `myRole` is `null` if not a member     |
 | `POST`   | `/api/invites/:code/join`            | Signed-in user            | Joining twice is a no-op                        |
 
-Not built yet: `routes/polls.ts` is mounted at `/api/polls` but its handlers return 501, and `routes/members.ts` isn't mounted anywhere.
+Not built yet: `routes/members.ts` isn't mounted anywhere.
+
+### Dietary and social endpoints
+
+| Method   | Path                                   | Who can call       | Notes                                             |
+| -------- | -------------------------------------- | ------------------ | ------------------------------------------------- |
+| `GET`    | `/api/events/:eventId/dietary-summary` | Members            | Per-viewer conflicts, gaps and avoid list         |
+| `GET`    | `/api/notifications`                   | Signed-in user     | Mine, newest first; `?unread=true` to filter      |
+| `PATCH`  | `/api/notifications/:notificationId`   | Notification owner | `{ isRead }`                                      |
+| `GET`    | `/api/events/:eventId/polls`           | Members            | Vote counts and my vote, never who voted          |
+| `POST`   | `/api/claims/:claimId/polls`           | Claim owner        | 2 to 6 choices                                    |
+| `PUT`    | `/api/polls/:pollId/vote`              | Members            | Cast or change my vote; 409 if the poll is closed |
+| `PATCH`  | `/api/polls/:pollId`                   | Claim owner        | `{ closed }`: close or reopen                     |
+| `DELETE` | `/api/polls/:pollId`                   | Claim owner        | Also deletes its votes                            |
+
+**Dietary rules.** A `whole_event` restriction is flagged on every member's view and notifies the owner of any dish that contains it (when the dish is saved, when the restricted person joins, or when they newly mark it `whole_event`). An `only_me` restriction is shown only to that person and notifies nobody. Responses and notifications name the food, never the person. The logic is in `server/src/dietary/`, and the hooks that routes call after writes are in `server/src/hooks/dietary.ts`.
 
 **Errors** are JSON: `{ "error": "message" }`, plus `issues` for validation errors.
 

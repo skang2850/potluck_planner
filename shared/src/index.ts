@@ -121,6 +121,59 @@ export type NotificationItem = {
 export const UpdateNotificationBody = z.object({ isRead: z.boolean() });
 export type UpdateNotificationBody = z.infer<typeof UpdateNotificationBody>;
 
+// ---------------------------------------------------------------------------
+// Polls (a claim owner asks the event what exactly to bring)
+//   GET    /api/events/:eventId/polls  → PollDetail[]                     (members)
+//   POST   /api/claims/:claimId/polls  CreatePollBody → 201 PollDetail    (claim owner)
+//   PUT    /api/polls/:pollId/vote     VoteBody → PollDetail              (members, open polls)
+//   PATCH  /api/polls/:pollId          UpdatePollBody → PollDetail        (claim owner)
+//   DELETE /api/polls/:pollId          → 204                              (claim owner)
+// ---------------------------------------------------------------------------
+
+// Trims and collapses inner whitespace, like the client's poll form.
+const pollText = (max: number) =>
+  z
+    .string()
+    .transform((s) => s.trim().replace(/\s+/g, " "))
+    .pipe(z.string().min(1).max(max));
+
+export const CreatePollBody = z.object({
+  question: pollText(200),
+  options: z
+    .array(pollText(60))
+    .min(2)
+    .max(6)
+    .refine((labels) => unique(labels.map((l) => l.toLowerCase())), {
+      message: "Each choice may appear only once",
+    }),
+});
+export type CreatePollBody = z.infer<typeof CreatePollBody>;
+
+export const VoteBody = z.object({ optionId: z.number().int().positive() });
+export type VoteBody = z.infer<typeof VoteBody>;
+
+// Close a poll ({ closed: true }) or reopen it ({ closed: false }).
+export const UpdatePollBody = z.object({ closed: z.boolean() });
+export type UpdatePollBody = z.infer<typeof UpdatePollBody>;
+
+export type PollOptionDetail = {
+  id: number;
+  label: string;
+  votes: number; // a count only: who voted is never sent
+};
+
+export type PollDetail = {
+  id: number;
+  claimId: number;
+  dishName: string; // the claim's dish
+  ownerName: string; // the claim owner's display name
+  isMine: boolean; // the caller owns the claim, so may close or delete
+  question: string;
+  closed: boolean;
+  options: PollOptionDetail[]; // in the order they were written
+  myVote: number | null; // the option id the caller voted for
+};
+
 // Response for both GET and PUT. Sorted by tag / label.
 export type MyRestrictions = {
   tags: { tag: FoodTag; severity: RestrictionSeverity }[];

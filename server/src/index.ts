@@ -35,7 +35,7 @@ app.use("/api/me", meRouter);
 app.use("/api/events", eventsRouter);
 app.use("/api/categories", categoryItemRouter);
 app.use("/api/claims", claimItemRouter);
-app.use("/api/polls", pollsRouter);
+app.use("/api", pollsRouter); // /api/events/:eventId/polls, /api/claims/:claimId/polls, /api/polls/:pollId
 app.use("/api/notifications", notificationsRouter);
 app.use("/api", dietaryRouter); // /api/events/:eventId/dietary-summary
 
