@@ -1,0 +1,508 @@
+/* Dietary components, styled after the team Figma (Potluck Planner
+   Prototype): cream page, white cards, orange actions, pink/red for foods to
+   avoid, green for diets, amber for personal heads-ups.
+   Everything is scoped under .dt (or .dt-dish-card) so the global Vite
+   template styles don't leak in and these rules don't leak out. Element
+   resets use :where() so they carry no class weight. */
+
+.dt,
+.dt-dish-card {
+  --dt-bg: #fbf8f3;
+  --dt-card: #ffffff;
+  --dt-line: #ebe4da;
+  --dt-line-strong: #ddd5c9;
+  --dt-ink: #1f1b17;
+  --dt-muted: #7b736a;
+  --dt-label: #8c847a;
+
+  --dt-orange: #dd6531;
+  --dt-orange-hover: #c9561f;
+  --dt-orange-tint: #fdf0e5;
+  --dt-orange-line: #f0b48f;
+  --dt-orange-ink: #b24a1c;
+
+  --dt-red: #d0443a;
+  --dt-red-ink: #b8352b;
+  --dt-red-tint: #fce8e6;
+
+  --dt-green: #3f9a5a;
+  --dt-green-ink: #2e7a45;
+  --dt-green-tint: #e6f4e9;
+
+  --dt-amber: #c98216;
+  --dt-amber-ink: #8a5a0a;
+
+  --dt-radius: 16px;
+}
+
+.dt {
+  color: var(--dt-ink);
+  text-align: left;
+  font:
+    14px/1.45 Inter,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  letter-spacing: normal;
+}
+:where(.dt, .dt-dish-card) *,
+:where(.dt, .dt-dish-card) *::before,
+:where(.dt, .dt-dish-card) *::after {
+  box-sizing: border-box;
+}
+:where(.dt) h2,
+:where(.dt) h3,
+:where(.dt) p {
+  margin: 0;
+}
+:where(.dt) input,
+:where(.dt) button {
+  font: inherit;
+  color: inherit;
+}
+.dt :focus-visible {
+  outline: 2px solid var(--dt-orange);
+  outline-offset: 2px;
+}
+
+/* ---- card, headings, labels ---- */
+.dt-card {
+  background: var(--dt-card);
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-radius);
+  padding: 28px 32px;
+}
+.dt-title {
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--dt-ink);
+}
+.dt-sub {
+  color: var(--dt-muted);
+  margin-top: 6px;
+}
+.dt-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.dt-label {
+  display: block;
+  padding: 0;
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dt-label);
+}
+/* Legends ignore top margin, so space the fieldsets instead. */
+.dt-restrictions > .dt-fieldset {
+  margin-top: 22px;
+}
+.dt-help {
+  font-size: 12.5px;
+  color: var(--dt-muted);
+  margin-top: 8px;
+}
+.dt-err {
+  color: var(--dt-red-ink);
+  font-weight: 600;
+  font-size: 12.5px;
+  margin-top: 6px;
+}
+
+/* ---- chips ---- */
+.dt-chipset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--dt-line-strong);
+  border-radius: 999px;
+  background: var(--dt-card);
+  color: var(--dt-ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.dt-chip:hover:not(:disabled) {
+  border-color: var(--dt-muted);
+}
+.dt-chip.tone-red[aria-pressed="true"],
+.dt-chip.tone-red.is-on {
+  background: var(--dt-red-tint);
+  border-color: var(--dt-red);
+  color: var(--dt-red-ink);
+  font-weight: 600;
+}
+.dt-chip.tone-green[aria-pressed="true"] {
+  background: var(--dt-green-tint);
+  border-color: var(--dt-green);
+  color: var(--dt-green-ink);
+  font-weight: 600;
+}
+.dt-chip.tone-orange[aria-pressed="true"] {
+  background: var(--dt-orange-tint);
+  border-color: var(--dt-orange);
+  color: var(--dt-orange-ink);
+  font-weight: 600;
+}
+.dt-chip.is-on {
+  cursor: default;
+  padding-right: 6px;
+}
+.dt-chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.dt-check {
+  font-size: 12px;
+  font-weight: 700;
+}
+.dt-x {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 999px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+.dt-x:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* ---- whole-event box (one per selected allergy) ---- */
+.dt-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 14px 18px;
+  border: 1.5px solid var(--dt-line-strong);
+  border-radius: 12px;
+  background: var(--dt-card);
+}
+.dt-box.is-on {
+  border-color: var(--dt-red);
+}
+.dt-box-title {
+  font-weight: 700;
+  font-size: 15px;
+}
+.dt-box-sub {
+  font-size: 12.5px;
+  color: var(--dt-muted);
+  margin-top: 2px;
+}
+.dt-box-switch {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+.dt-box-switch-text b {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+}
+.dt-box-switch-text small {
+  display: block;
+  font-size: 12px;
+  color: var(--dt-muted);
+}
+
+/* ---- switch ---- */
+.dt-switch {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.dt-switch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.dt-track {
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: #d8d1c6;
+  position: relative;
+  transition: background 0.15s;
+}
+.dt-track::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  top: 3px;
+  left: 3px;
+  transition: left 0.15s;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.dt-switch input:checked + .dt-track {
+  background: var(--dt-red);
+}
+.dt-switch input:checked + .dt-track::after {
+  left: 21px;
+}
+.dt-switch input:focus-visible + .dt-track {
+  outline: 2px solid var(--dt-orange);
+  outline-offset: 2px;
+}
+.dt-switch input:disabled + .dt-track {
+  opacity: 0.6;
+}
+
+/* ---- add-another input ---- */
+.dt-add {
+  display: flex;
+  gap: 8px;
+  max-width: 440px;
+  margin-top: 10px;
+}
+.dt-add input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--dt-line-strong);
+  border-radius: 10px;
+  background: var(--dt-card);
+  color: var(--dt-ink);
+}
+.dt-add input:focus {
+  outline: 2px solid var(--dt-orange);
+  outline-offset: -1px;
+}
+
+/* ---- buttons ---- */
+.dt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dt-btn.sm {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.dt-btn.primary {
+  background: var(--dt-orange);
+  color: #fff;
+}
+.dt-btn.primary:hover:not(:disabled) {
+  background: var(--dt-orange-hover);
+}
+.dt-btn.secondary {
+  background: var(--dt-card);
+  border-color: var(--dt-line-strong);
+  color: var(--dt-ink);
+}
+.dt-btn.secondary:hover:not(:disabled) {
+  background: var(--dt-bg);
+}
+.dt-btn.ghost {
+  background: none;
+  color: var(--dt-muted);
+  padding: 0 12px;
+}
+.dt-btn.ghost:hover:not(:disabled) {
+  color: var(--dt-ink);
+}
+.dt-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* ---- footer ---- */
+.dt-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+.dt-status {
+  flex: 1;
+  font-size: 13px;
+  color: var(--dt-muted);
+}
+
+/* ---- alerts (banner, pre-save warning) ---- */
+.dt-alert {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 14px 0;
+  font-size: 13px;
+}
+.dt-alert.red {
+  background: var(--dt-red-tint);
+  color: var(--dt-red-ink);
+}
+.dt-alert-title {
+  font-weight: 700;
+  font-size: 14px;
+}
+.dt-alert p {
+  margin: 0;
+}
+.dt-alert .dt-alert-title + p {
+  margin-top: 2px;
+}
+.dt-banner {
+  align-items: center;
+  margin: 0;
+  padding: 12px 18px;
+}
+.dt-banner .dt-alert-title {
+  margin-right: 6px;
+}
+.dt-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+.dt-icon.tone-red {
+  background: var(--dt-red);
+}
+.dt-icon.tone-amber {
+  background: var(--dt-amber);
+}
+.dt-alert .dt-icon {
+  margin-top: 1px;
+}
+.dt-banner .dt-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 13px;
+  margin-top: 0;
+}
+
+/* ---- dish card contents ---- */
+.dt-dish-tags {
+  font-size: 13px;
+}
+.dt-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.dt-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--dt-red-tint);
+  color: var(--dt-red-ink);
+  white-space: nowrap;
+}
+.dt-pill.is-conflict {
+  box-shadow: inset 0 0 0 1px var(--dt-red);
+  font-weight: 700;
+}
+.dt-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.dt-line.red {
+  color: var(--dt-red-ink);
+}
+.dt-line.amber {
+  color: var(--dt-amber-ink);
+}
+.dt-line .dt-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 11px;
+}
+
+/* The dish card itself (owned by the event board); see dishCardClass(). */
+.dt-dish-card {
+  background: var(--dt-card);
+  border: 1px solid var(--dt-line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.dt-dish-card.is-conflict {
+  background: var(--dt-red-tint);
+  border: 1.5px solid var(--dt-red);
+}
+/* Pills keep their shape on a tinted card. */
+.dt-dish-card.is-conflict .dt-pill,
+.dt-dish-card.is-mine .dt-pill {
+  background: var(--dt-card);
+}
+.dt-dish-card.is-mine {
+  background: var(--dt-orange-tint);
+  border: 1.5px solid var(--dt-orange-line);
+}
+
+@media (max-width: 560px) {
+  .dt-card {
+    padding: 20px 18px;
+  }
+  .dt-title {
+    font-size: 22px;
+  }
+  .dt-add {
+    max-width: none;
+  }
+  .dt-box-switch {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
