@@ -1,0 +1,416 @@
+/* Notification bell and polls. Uses the tokens and resets from
+   ../dietary/dietary.css (every root here also has the .dt class). */
+
+.dt-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--dt-orange-ink);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.dt-link:hover {
+  text-decoration: underline;
+}
+.dt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.dt-input {
+  display: block;
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--dt-line-strong);
+  border-radius: 10px;
+  background: var(--dt-card);
+  color: var(--dt-ink);
+}
+.dt-input:focus {
+  outline: 2px solid var(--dt-orange);
+  outline-offset: -1px;
+}
+.dt-btn.danger {
+  background: var(--dt-red);
+  color: #fff;
+}
+
+/* ---- bell ---- */
+.dt-bell {
+  position: relative;
+  display: inline-block;
+}
+.dt-bell-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--dt-line-strong);
+  border-radius: 999px;
+  background: var(--dt-card);
+  color: var(--dt-ink);
+  cursor: pointer;
+}
+.dt-bell-btn:hover,
+.dt-bell-btn[aria-expanded="true"] {
+  background: var(--dt-bg);
+}
+.dt-bell-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--dt-red);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--dt-card);
+}
+.dt-bell-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  z-index: 20;
+  width: min(380px, calc(100vw - 24px));
+  max-height: min(480px, calc(100vh - 96px));
+  overflow-y: auto;
+  background: var(--dt-card);
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-radius);
+  box-shadow: 0 12px 32px rgba(31, 27, 23, 0.14);
+}
+.dt-bell-panel.side-right {
+  right: 0;
+}
+.dt-bell-panel.side-left {
+  left: 0;
+}
+.dt-bell-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--dt-line);
+}
+.dt-bell-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+.dt-bell-note {
+  padding: 18px 16px;
+  margin: 0;
+  color: var(--dt-muted);
+  font-size: 13px;
+}
+.dt-bell-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+}
+.dt-bell-item {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.dt-bell-item:hover {
+  background: var(--dt-bg);
+}
+.dt-bell-item.is-unread {
+  background: var(--dt-orange-tint);
+}
+.dt-bell-item.is-unread:hover {
+  background: #fbe6d5;
+}
+.dt-bell-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+}
+.is-unread .dt-bell-dot {
+  background: var(--dt-orange);
+}
+.dt-bell-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dt-bell-msg {
+  font-size: 13px;
+}
+.is-unread .dt-bell-msg {
+  font-weight: 600;
+}
+.dt-bell-meta {
+  font-size: 12px;
+  color: var(--dt-muted);
+}
+
+/* ---- live alert (Figma, Flow 5) ---- */
+.dt-toast {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 30;
+  width: min(400px, calc(100vw - 32px));
+  padding: 16px 18px;
+  background: var(--dt-card);
+  border: 1.5px solid var(--dt-red);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(31, 27, 23, 0.18);
+}
+.dt-toast-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dt-toast-title {
+  flex: 1;
+  color: var(--dt-red-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.dt-toast-time {
+  font-size: 12px;
+  color: var(--dt-muted);
+}
+.dt-toast-msg {
+  margin-top: 8px;
+  font-size: 14px;
+}
+.dt-toast-event {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--dt-muted);
+}
+.dt-toast-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.dt-toast-actions .dt-btn.primary {
+  flex: 1;
+}
+
+/* ---- polls ---- */
+.dt-polls-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.dt-polls-title {
+  font-size: 22px;
+  font-weight: 750;
+}
+.dt-polls .dt-sub {
+  margin-top: 2px;
+}
+.dt-polls-empty {
+  padding: 18px;
+  border: 1.5px dashed var(--dt-line-strong);
+  border-radius: 12px;
+  color: var(--dt-muted);
+  text-align: center;
+}
+.dt-poll-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.dt-poll {
+  background: var(--dt-card);
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-radius);
+  padding: 18px 20px;
+}
+.dt-poll-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.dt-poll-for {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dt-muted);
+}
+.dt-poll-q {
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.dt-poll-tag {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--dt-bg);
+  border: 1px solid var(--dt-line-strong);
+  color: var(--dt-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.dt-poll-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.dt-poll-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 14px;
+  overflow: hidden;
+  border: 1px solid var(--dt-line-strong);
+  border-radius: 10px;
+  background: var(--dt-card);
+  text-align: left;
+  cursor: pointer;
+}
+.dt-poll-option:hover:not(:disabled) {
+  border-color: var(--dt-orange);
+}
+.dt-poll-option:disabled {
+  cursor: default;
+}
+.dt-poll-option[aria-pressed="true"] {
+  border-color: var(--dt-orange);
+  box-shadow: inset 0 0 0 1px var(--dt-orange);
+}
+.dt-poll-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--dt-orange-tint);
+  transition: width 0.25s ease;
+}
+.dt-poll-option[aria-pressed="true"] .dt-poll-fill,
+.dt-poll-option.is-top .dt-poll-fill {
+  background: #fbdcc6;
+}
+.dt-poll-label,
+.dt-poll-count {
+  position: relative;
+}
+.dt-poll-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+.dt-poll-option[aria-pressed="true"] .dt-check {
+  color: var(--dt-orange-ink);
+}
+.dt-poll-count {
+  flex: none;
+  font-size: 12.5px;
+  color: var(--dt-muted);
+  font-variant-numeric: tabular-nums;
+}
+.dt-poll-win {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--dt-orange);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.dt-poll.is-closed .dt-poll-option:not(.is-top) {
+  color: var(--dt-muted);
+}
+.dt-poll-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.dt-poll-total {
+  font-size: 12.5px;
+  color: var(--dt-muted);
+}
+.dt-poll-actions,
+.dt-poll-confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.dt-poll-confirm {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---- new poll form ---- */
+.dt-poll-form {
+  margin-bottom: 16px;
+}
+.dt-poll-form-title {
+  font-size: 18px;
+  font-weight: 750;
+}
+.dt-poll-form .dt-fieldset {
+  margin-top: 16px;
+}
+.dt-poll-form .dt-poll-gap {
+  margin-top: 16px;
+}
+.dt-poll-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.dt-poll-row .dt-x {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+  color: var(--dt-muted);
+}
+.dt-poll-form .dt-footer {
+  margin-top: 20px;
+}
+
+@media (max-width: 560px) {
+  .dt-bell-panel.side-left,
+  .dt-bell-panel.side-right {
+    position: fixed;
+    top: var(--dt-bell-top, 64px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+  .dt-poll-list {
+    grid-template-columns: 1fr;
+  }
+}
