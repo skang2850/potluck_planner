@@ -127,6 +127,29 @@ export function eventWideConflicts(
   return sortConflicts([...found.values()]);
 }
 
+// What the viewer should be warned about when picking a dish, before any dish
+// exists: every whole_event item in the event, plus the viewer's own only_me
+// items. An item that is both is listed once, as "event".
+export function avoidListForViewer(
+  members: MemberRestrictions[],
+  viewerId: number,
+): DishConflict[] {
+  const found = new Map<string, DishConflict>();
+  for (const member of members) {
+    for (const r of member.items) {
+      let scope: DishConflict["scope"];
+      if (r.severity === "whole_event") scope = "event";
+      else if (member.userId === viewerId) scope = "you";
+      else continue;
+
+      const k = key(r.kind, r.item);
+      if (found.get(k)?.scope === "event") continue;
+      found.set(k, { kind: r.kind, item: r.item, scope });
+    }
+  }
+  return sortConflicts([...found.values()]);
+}
+
 // Whether a member can eat a dish at all (any severity).
 export function isSafeFor(dish: Dish, member: MemberRestrictions): boolean {
   const items = dishItems(dish);

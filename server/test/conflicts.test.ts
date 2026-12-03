@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  avoidListForViewer,
   dietGapsForViewer,
   dishConflictsForViewer,
   eventWideConflicts,
@@ -138,6 +139,44 @@ describe("eventWideConflicts", () => {
       { kind: "tag", item: "peanuts" },
     ]);
     expect(eventWideConflicts(turkey, members)).toEqual([]);
+  });
+});
+
+describe("avoidListForViewer", () => {
+  it("gives everyone the whole_event items, anonymously", () => {
+    expect(avoidListForViewer(members, ALICE)).toEqual([
+      { kind: "tag", item: "peanuts", scope: "event" },
+    ]);
+  });
+
+  it("adds the viewer's own only_me items, but not other people's", () => {
+    const carolList = avoidListForViewer(members, CAROL);
+    expect(carolList).toContainEqual({
+      kind: "tag",
+      item: "poultry",
+      scope: "you",
+    });
+    expect(carolList).toContainEqual({
+      kind: "tag",
+      item: "peanuts",
+      scope: "event",
+    });
+    expect(carolList).toHaveLength(7); // 6 own items + Bob's peanuts
+    expect(avoidListForViewer(members, BOB)).toEqual([
+      { kind: "tag", item: "peanuts", scope: "event" },
+    ]);
+  });
+
+  it("lists an item once, as event, when it is both", () => {
+    const dan = toMemberRestrictions(
+      DAN,
+      [{ tag: "peanuts", severity: "only_me" }],
+      [{ label: "kiwi", severity: "only_me" }],
+    );
+    expect(avoidListForViewer([bob, dan], DAN)).toEqual([
+      { kind: "custom", item: "kiwi", scope: "you" },
+      { kind: "tag", item: "peanuts", scope: "event" },
+    ]);
   });
 });
 

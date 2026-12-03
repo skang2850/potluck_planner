@@ -15,6 +15,7 @@ import claimItemRouter from "./routes/claims.js";
 import pollsRouter from "./routes/polls.js";
 import invitesRouter from "./routes/invites.js";
 import restrictionsRouter from "./routes/restrictions.js";
+import dietaryRouter from "./routes/dietary.js";
 
 const app = express();
 const clientOrigin = process.env.CLIENT_ORIGIN;
@@ -34,6 +35,7 @@ app.use("/api/events", eventsRouter);
 app.use("/api/categories", categoryItemRouter);
 app.use("/api/claims", claimItemRouter);
 app.use("/api/polls", pollsRouter);
+app.use("/api", dietaryRouter); // /api/events/:eventId/dietary-summary
 
 // Turns errors thrown by routes and middleware into JSON responses.
 // HttpError (e.g. a malformed :eventId) keeps its status; anything else is a bug → 500.

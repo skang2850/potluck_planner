@@ -89,6 +89,20 @@ export type DishConflict = {
   scope: "event" | "you";
 };
 
+// GET /api/events/:eventId/dietary-summary. Computed per viewer, and anonymous:
+// it names foods, never the people who avoid them.
+export type DietarySummary = {
+  // One entry per claim in the event, sorted by claimId. Empty conflicts = fine for me.
+  dishes: { claimId: number; conflicts: DishConflict[] }[];
+  // Categories still short of their target.
+  slotGaps: { categoryId: number; name: string; open: number }[];
+  // Categories that have dishes, but none I can eat.
+  dietGaps: { categoryId: number; name: string }[];
+  // Everything I should be warned about when choosing a dish: every
+  // whole_event item in the event, plus my own only_me items.
+  avoid: DishConflict[];
+};
+
 // Response for both GET and PUT. Sorted by tag / label.
 export type MyRestrictions = {
   tags: { tag: FoodTag; severity: RestrictionSeverity }[];
