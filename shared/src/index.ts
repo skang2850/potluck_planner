@@ -13,6 +13,14 @@ export type CreateEventInput = z.input<typeof CreateEventBody>;
 // What the server gets after parsing (startTime: Date).
 export type CreateEventBody = z.output<typeof CreateEventBody>;
 
+// PATCH /api/events/:eventId: send only the fields that change; null clears description or location.
+export const UpdateEventBody = CreateEventBody.extend({
+  description: z.string().nullable(),
+  location: z.string().nullable(),
+}).partial();
+export type UpdateEventInput = z.input<typeof UpdateEventBody>;
+export type UpdateEventBody = z.output<typeof UpdateEventBody>;
+
 // ---------------------------------------------------------------------------
 // Enums: defined once, in server/prisma/schema.prisma.
 // Prisma's enums.ts has no dependencies and is safe to use in the browser.
@@ -126,6 +134,10 @@ export const CreateCategoryBody = z.object({
 });
 export type CreateCategoryBody = z.infer<typeof CreateCategoryBody>;
 
+// PATCH body: send only the fields that change.
+export const UpdateCategoryBody = CreateCategoryBody.partial();
+export type UpdateCategoryBody = z.infer<typeof UpdateCategoryBody>;
+
 export type CategoryDetail = {
   id: number;
   name: string;
@@ -144,8 +156,30 @@ export type ClaimDetail = {
   ingredients: string[];
 };
 
+// POST /api/categories/:categoryId/claims
 export const CreateClaimBody = z.object({
-  categoryId: z.string(),
-  dishName: z.string().min(1),
+  dishName: z.string().trim().min(1).max(100),
+  notes: z.string().trim().max(500).nullable().optional(), // null clears it on PATCH
+  contains: z
+    .array(FoodTag)
+    .refine(unique, { message: "Each tag may appear only once" })
+    .default([]),
+  // Same rules as restriction labels, so conflict checks can compare them directly.
+  containsCustom: z
+    .array(CustomRestrictionLabel)
+    .max(30)
+    .refine(unique, { message: "Each custom label may appear only once" })
+    .default([]),
+  ingredients: z.array(z.string().trim().min(1).max(100)).max(50).default([]),
 });
-export type CreateClaimBody = z.infer<typeof CreateClaimBody>;
+export type CreateClaimInput = z.input<typeof CreateClaimBody>;
+export type CreateClaimBody = z.output<typeof CreateClaimBody>;
+
+// PATCH /api/claims/:claimId: send only the fields that change.
+// Built from the fields directly so the create defaults ([]) don't wipe out fields you didn't send.
+export const UpdateClaimBody = CreateClaimBody.extend({
+  contains: CreateClaimBody.shape.contains.unwrap(),
+  containsCustom: CreateClaimBody.shape.containsCustom.unwrap(),
+  ingredients: CreateClaimBody.shape.ingredients.unwrap(),
+}).partial();
+export type UpdateClaimBody = z.infer<typeof UpdateClaimBody>;

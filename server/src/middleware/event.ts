@@ -112,6 +112,31 @@ export function requireHost(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
+// Use after requireMember(fromClaimParam): lets through the claim's owner or any host.
+export async function requireClaimOwnerOrHost(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  if (!req.membership)
+    throw new Error(
+      "requireClaimOwnerOrHost() called on a route without requireMember",
+    );
+
+  if (req.membership.role === "host") return next();
+
+  const claim = await prisma.claim.findUnique({
+    where: { id: parseId(req.params.claimId, "claimId") },
+    select: { userId: true },
+  });
+  if (claim?.userId !== req.membership.userId) {
+    return res
+      .status(403)
+      .json({ error: "Only the claim's owner or a host can change it" });
+  }
+  next();
+}
+
 export function requireActiveEvent(
   req: Request,
   res: Response,

@@ -5,6 +5,7 @@ import { currentUser } from "../middleware/auth.js";
 import {
   CreateEventBody,
   CreateCategoryBody,
+  UpdateEventBody,
   type EventDetail,
 } from "@potluck/shared";
 import {
@@ -14,11 +15,7 @@ import {
   requireHost,
   requireActiveEvent,
 } from "../middleware/event.js";
-import {
-  toEventSummary,
-  toCategoryDetail,
-  toClaimDetail,
-} from "../serializers.js";
+import { toEventSummary, toCategoryDetail } from "../serializers.js";
 import { randomInt } from "node:crypto";
 
 const router = Router();
@@ -102,6 +99,44 @@ router.get("/:eventId", requireMember(fromEventParam), async (req, res) => {
   };
   res.json(detail);
 });
+
+// Edit name, description, location, or start time. Host only.
+router.patch(
+  "/:eventId",
+  requireMember(fromEventParam),
+  requireHost,
+  requireActiveEvent,
+  async (req, res) => {
+    const parsed = UpdateEventBody.safeParse(req.body);
+    if (!parsed.success) {
+      return res
+        .status(400)
+        .json({ error: "Invalid event", issues: parsed.error.issues });
+    }
+    const membership = currentMembership(req);
+    const event = await prisma.event.update({
+      where: { id: membership.eventId },
+      data: parsed.data,
+    });
+    res.json(toEventSummary(event, membership.role));
+  },
+);
+
+// "Deleting" an event cancels it: the data is kept, members can still open it,
+// and it becomes read-only (see the event_triggers migration). Host only.
+// Cancelling an already-cancelled event is a no-op.
+router.delete(
+  "/:eventId",
+  requireMember(fromEventParam),
+  requireHost,
+  async (req, res) => {
+    await prisma.event.updateMany({
+      where: { id: currentMembership(req).eventId, cancelledAt: null },
+      data: { cancelledAt: new Date() },
+    });
+    res.status(204).end();
+  },
+);
 
 router.post(
   "/:eventId/categories",
