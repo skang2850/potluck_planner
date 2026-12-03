@@ -39,6 +39,7 @@ router.put("/", async (req, res) => {
       .json({ error: "Invalid restrictions", issues: parsed.error.issues });
   }
   const { tags, custom } = parsed.data;
+  const before = await loadRestrictions(user.id);
 
   await prisma.$transaction([
     prisma.userRestriction.deleteMany({ where: { userId: user.id } }),
@@ -51,7 +52,7 @@ router.put("/", async (req, res) => {
     }),
   ]);
 
-  await onRestrictionsChanged(user.id);
+  await onRestrictionsChanged(user.id, before);
   res.json(await loadRestrictions(user.id));
 });
 

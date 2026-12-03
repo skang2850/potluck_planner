@@ -16,6 +16,7 @@ import pollsRouter from "./routes/polls.js";
 import invitesRouter from "./routes/invites.js";
 import restrictionsRouter from "./routes/restrictions.js";
 import dietaryRouter from "./routes/dietary.js";
+import notificationsRouter from "./routes/notifications.js";
 
 const app = express();
 const clientOrigin = process.env.CLIENT_ORIGIN;
@@ -35,6 +36,7 @@ app.use("/api/events", eventsRouter);
 app.use("/api/categories", categoryItemRouter);
 app.use("/api/claims", claimItemRouter);
 app.use("/api/polls", pollsRouter);
+app.use("/api/notifications", notificationsRouter);
 app.use("/api", dietaryRouter); // /api/events/:eventId/dietary-summary
 
 // Turns errors thrown by routes and middleware into JSON responses.

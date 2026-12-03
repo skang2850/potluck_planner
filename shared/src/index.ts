@@ -103,6 +103,24 @@ export type DietarySummary = {
   avoid: DishConflict[];
 };
 
+// ---------------------------------------------------------------------------
+// Notifications
+//   GET   /api/notifications[?unread=true]  → NotificationItem[], newest first
+//   PATCH /api/notifications/:notificationId  { isRead } → NotificationItem
+// ---------------------------------------------------------------------------
+
+export type NotificationItem = {
+  id: number;
+  eventId: number | null;
+  eventName: string | null; // null when eventId is null
+  message: string; // written by the server; names the food, never the guest
+  isRead: boolean;
+  createdAt: string;
+};
+
+export const UpdateNotificationBody = z.object({ isRead: z.boolean() });
+export type UpdateNotificationBody = z.infer<typeof UpdateNotificationBody>;
+
 // Response for both GET and PUT. Sorted by tag / label.
 export type MyRestrictions = {
   tags: { tag: FoodTag; severity: RestrictionSeverity }[];
