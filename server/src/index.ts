@@ -6,7 +6,7 @@ import express, {
 } from "express";
 import cors from "cors";
 import { HttpError } from "./middleware/event.js";
-import { prisma } from "./db.js";
+import { Prisma } from "./generated/prisma/client.js";
 import { requireAuth } from "./middleware/auth.js";
 import meRouter from "./routes/me.js";
 import eventsRouter from "./routes/events.js";
@@ -40,10 +40,16 @@ app.use("/api/notifications", notificationsRouter);
 app.use("/api", dietaryRouter); // /api/events/:eventId/dietary-summary
 
 // Turns errors thrown by routes and middleware into JSON responses.
-// HttpError (e.g. a malformed :eventId) keeps its status; anything else is a bug → 500.
+// HttpError keeps its status. Prisma P2025 (record vanished, usually a race after
+// the middleware check) → 404. Anything else is a bug → 500.
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (err instanceof HttpError) {
     return res.status(err.status).json({ error: err.message });
+  } else if (
+    err instanceof Prisma.PrismaClientKnownRequestError &&
+    err.code === "P2025"
+  ) {
+    return res.status(404).json({ error: "Not found" });
   }
   console.error(err);
   res.status(500).json({ error: "Internal server error" });

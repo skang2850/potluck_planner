@@ -38,7 +38,7 @@ router.patch("/:claimId", ...ownerOrHostOfActiveEvent, async (req, res) => {
 
 // Remove a dish. The owner or a host can do this.
 router.delete("/:claimId", ...ownerOrHostOfActiveEvent, async (req, res) => {
-  await prisma.claim.delete({ where: { id: Number(req.params.claimId) } });
+  await prisma.claim.deleteMany({ where: { id: Number(req.params.claimId) } });
   res.status(204).end();
 });
 
