@@ -5,6 +5,8 @@ import type {
   CreatePollBody,
   NotificationItem,
   PollDetail,
+  UpdateNotificationBody,
+  UpdatePollBody,
   VoteBody,
 } from "./types";
 
@@ -32,7 +34,7 @@ export const notificationsApi: NotificationsApi = {
   markRead: (id) =>
     request<NotificationItem>(
       `/api/notifications/${id}`,
-      json("PATCH", { isRead: true }),
+      json("PATCH", { isRead: true } satisfies UpdateNotificationBody),
     ),
 };
 
@@ -48,7 +50,7 @@ export const pollsApi: PollsApi = {
   close: (pollId) =>
     request<PollDetail>(
       `/api/polls/${pollId}`,
-      json("PATCH", { closed: true }),
+      json("PATCH", { closed: true } satisfies UpdatePollBody),
     ),
   remove: async (pollId) => {
     await request<unknown>(`/api/polls/${pollId}`, { method: "DELETE" });

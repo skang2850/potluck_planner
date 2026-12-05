@@ -189,95 +189,6 @@
   background: rgba(0, 0, 0, 0.08);
 }
 
-/* ---- whole-event box (one per selected allergy) ---- */
-.dt-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  padding: 14px 18px;
-  border: 1.5px solid var(--dt-line-strong);
-  border-radius: 12px;
-  background: var(--dt-card);
-}
-.dt-box.is-on {
-  border-color: var(--dt-red);
-}
-.dt-box-title {
-  font-weight: 700;
-  font-size: 15px;
-}
-.dt-box-sub {
-  font-size: 12.5px;
-  color: var(--dt-muted);
-  margin-top: 2px;
-}
-.dt-box-switch {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  cursor: pointer;
-}
-.dt-box-switch-text b {
-  display: block;
-  font-size: 13px;
-  font-weight: 650;
-}
-.dt-box-switch-text small {
-  display: block;
-  font-size: 12px;
-  color: var(--dt-muted);
-}
-
-/* ---- switch ---- */
-.dt-switch {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-}
-.dt-switch input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  margin: 0;
-  cursor: pointer;
-}
-.dt-track {
-  width: 40px;
-  height: 22px;
-  border-radius: 999px;
-  background: #d8d1c6;
-  position: relative;
-  transition: background 0.15s;
-}
-.dt-track::after {
-  content: "";
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #fff;
-  top: 3px;
-  left: 3px;
-  transition: left 0.15s;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-}
-.dt-switch input:checked + .dt-track {
-  background: var(--dt-red);
-}
-.dt-switch input:checked + .dt-track::after {
-  left: 21px;
-}
-.dt-switch input:focus-visible + .dt-track {
-  outline: 2px solid var(--dt-orange);
-  outline-offset: 2px;
-}
-.dt-switch input:disabled + .dt-track {
-  opacity: 0.6;
-}
-
 /* ---- add-another input ---- */
 .dt-add {
   display: flex;
@@ -500,9 +411,5 @@
   }
   .dt-add {
     max-width: none;
-  }
-  .dt-box-switch {
-    width: 100%;
-    justify-content: space-between;
   }
 }

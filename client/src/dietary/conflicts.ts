@@ -8,8 +8,8 @@
 //   scope "event": someone in the event marked it whole_event
 //   scope "you":   the viewer's own only_me restriction
 // The list names foods, never people, so sending it to the browser keeps
-// restrictions anonymous. (Proposed addition to the dietary-summary response;
-// not in the API yet.)
+// restrictions anonymous. It's the `avoid` field of the dietary-summary
+// response.
 import type { DishConflict, FoodTag } from "@potluck/shared";
 import { normalizeLabel, tagFromText } from "./foodTags";
 
