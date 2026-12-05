@@ -1,111 +1,294 @@
+/* Colors and element defaults.
+   Rules of thumb:
+   - --accent and --button (the oranges) are for fills and borders. Text on
+     them is always --on-button.
+   - --danger is only for conflicts, errors and deleting, so allergy warnings
+     stand out. */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  /* The palette */
+  --karry: #ffebd2;
+  --tangerine: #ffa364;
+  --crusta: #fc7643;
+  --apple-blossom: #af4f41;
+  --bluewood: #273248;
 
-  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
-  --heading: system-ui, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  /* What each color is for. Styles use these, not the names above. */
+  --bg: #ffd5a6; /* page and nav bar */
+  --card: var(--karry);
+  --line: #f3c795;
+  --line-strong: #d79d63;
+  --line-hover: #b3743a; /* Google button border on hover */
+  --ink: var(--bluewood);
+  --muted: #4b5468;
+  --primary: var(--bluewood); /* links, selected items, focus */
+  --button: var(--crusta);
+  --button-hover: #ff8a5c;
+  --on-button: var(--bluewood);
+  --accent: var(--tangerine);
+  --accent-tint: #ffdcb4;
+  --accent-tint-strong: #ffc793;
+  --danger: var(--apple-blossom);
+  --danger-ink: #8a372b;
+  --danger-tint: #f8d0c3;
+  --on-danger: var(--karry);
+  --amber-ink: #76480a;
+  --radius: 16px; /* buttons, inputs, dishes */
+  --radius-card: 26px; /* cards */
+  --band: var(--crusta); /* top of the login and sign-up pages */
+  --on-band: var(--bluewood);
+  --hover-red: #cf2f1c; /* notification bell */
+  --green: #3f8a55;
+  --green-ink: #22643a;
+  --green-tint: #dcebcb;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
+  color-scheme: light;
+  color: var(--ink);
   background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  font:
+    15px/1.5 "Instrument Sans Variable",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  letter-spacing: 0.03em; /* space between characters, everywhere */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
-
-body {
-  margin: 0;
-}
-
+body,
 h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
+h2,
+h3,
+h4,
 p {
   margin: 0;
 }
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+h1 {
+  font-size: 28px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 20px;
+}
+h3 {
+  font-size: 16px;
+}
+h4 {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+a {
+  color: var(--primary);
+}
+button,
+input,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+/* Text boxes never get the dark outline: the box you're typing in turns a
+   deeper orange instead. ":root" makes this win over the dietary and social
+   styles too. Checkboxes, switches and buttons keep their keyboard outline. */
+:root
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"]),
+    textarea,
+    select
+  ):focus {
+  outline: none;
+  background: var(--accent-tint-strong);
+}
+/* The number in the − 2 + stepper has no box, so no fill either. */
+:root .stepper input:focus {
+  background: none;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* Recolors the dietary and social components, which define their own --dt-*
+   colors in dietary/dietary.css. ":root" makes these win over that file. */
+:root .dt,
+:root .dt-dish-card {
+  --dt-bg: var(--bg);
+  --dt-card: var(--card);
+  --dt-line: var(--line);
+  --dt-line-strong: var(--line-strong);
+  --dt-ink: var(--ink);
+  --dt-muted: var(--muted);
+  --dt-label: var(--muted);
+  --dt-orange: var(--primary);
+  --dt-orange-hover: var(--button-hover);
+  --dt-orange-tint: var(--accent-tint);
+  --dt-orange-line: var(--accent);
+  --dt-orange-ink: var(--primary);
+  --dt-red: var(--danger);
+  --dt-red-ink: var(--danger-ink);
+  --dt-red-tint: var(--danger-tint);
+  --dt-amber-ink: var(--amber-ink);
+  --dt-green: var(--green);
+  --dt-green-ink: var(--green-ink);
+  --dt-green-tint: var(--green-tint);
+  --dt-radius: var(--radius-card);
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+:root .dt-title {
+  letter-spacing: inherit;
+}
+/* The few places where those files use a fixed color instead. */
+:root .dt-btn.primary,
+:root .dt-poll-win {
+  background: var(--button);
+  color: var(--on-button);
+}
+:root .dt-btn.primary:hover:not(:disabled) {
+  background: var(--button-hover);
+}
+/* Outlined, because the tint alone is faint on the orange page. */
+:root .dt-alert.red {
+  border: 1px solid var(--danger);
+}
+:root .dt-btn.danger,
+:root .dt-bell-badge,
+:root .dt-icon.tone-red {
+  color: var(--on-danger);
+}
+:root .dt-bell-item.is-unread:hover,
+:root .dt-poll-option[aria-pressed="true"] .dt-poll-fill,
+:root .dt-poll-option.is-top .dt-poll-fill {
+  background: var(--accent-tint-strong);
+}
+:root .dt-track {
+  background: var(--line-strong);
+}
+:root .dt-switch input:checked + .dt-track {
+  background: var(--danger);
+}
+:root .dt-track::after {
+  background: var(--karry);
+}
+
+/* Roomier than the originals. */
+:root .dt-sub {
+  margin-top: 10px;
+}
+:root .dt-restrictions > .dt-fieldset {
+  margin-top: 36px;
+}
+:root .dt-label {
+  margin-bottom: 14px;
+}
+:root .dt-chipset {
+  gap: 12px;
+}
+:root .dt-box,
+:root .dt-add {
+  margin-top: 18px;
+}
+:root .dt-polls-head {
+  gap: 18px;
+  margin-bottom: 24px;
+}
+:root .dt-poll-options {
+  gap: 12px;
+  margin-top: 18px;
+}
+:root .dt-poll-foot {
+  gap: 12px;
+  margin-top: 18px;
+}
+:root .dt-pills {
+  margin-top: 12px;
+}
+:root .dt-line {
+  margin-top: 12px;
+}
+:root .dt-footer {
+  gap: 14px;
+}
+
+/* The bell: just the icon, red on hover and while its list is open. */
+:root .dt-bell-btn {
+  border: 0;
+  background: none;
+}
+:root .dt-bell-btn:hover,
+:root .dt-bell-btn[aria-expanded="true"] {
+  background: none;
+  color: var(--hover-red);
+}
+
+/* Picked foods on the allergies page are orange, not red. */
+:root .dt-restrictions .dt-chip.tone-red:is([aria-pressed="true"], .is-on) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bluewood);
+}
+
+/* Hovering previews the clicked look. Only for devices with a mouse: on
+   phones, hover styles stick after a tap. */
+:root .dt-chip {
+  font-weight: 600; /* same as when selected, so the text doesn't jump */
+}
+@media (hover: hover) {
+  :root .dt-chip.tone-red:hover:not(:disabled) {
+    border-color: var(--danger);
+    background: var(--danger-tint);
+    color: var(--danger-ink);
+  }
+  /* Foods on the allergies page: orange instead of red, like the selected
+     allergy circles. */
+  :root .dt-restrictions .dt-chip.tone-red:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--bluewood);
+  }
+  :root .dt-chip.tone-green:hover:not(:disabled) {
+    border-color: var(--green);
+    background: var(--green-tint);
+    color: var(--green-ink);
+  }
+  :root .dt-chip.tone-orange:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--accent-tint);
+    color: var(--primary);
+  }
+  :root .dt-box-switch:hover input:not(:disabled) + .dt-track {
+    background: var(--danger);
+  }
+  :root .dt-poll-option:hover:not(:disabled) {
+    border-color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary);
+  }
+  :root .dt-poll-option:hover:not(:disabled) .dt-poll-fill {
+    background: var(--accent-tint-strong);
+  }
+  :root .dt-btn.secondary:hover:not(:disabled) {
+    border-color: var(--button);
+    background: var(--accent-tint-strong);
+  }
+}
+
+/* Rounder corners, to match the rest of the app. */
+:root .dt-dish-card,
+:root .dt-box,
+:root .dt-alert,
+:root .dt-btn,
+:root .dt-input,
+:root .dt-add input,
+:root .dt-poll-option,
+:root .dt-polls-empty {
+  border-radius: var(--radius);
 }

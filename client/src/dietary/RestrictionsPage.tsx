@@ -21,7 +21,6 @@ import {
   FOOD_TAG_HINTS,
   FOOD_TAG_LABELS,
   OTHER_FOOD_TAGS,
-  freeName,
   itemLabel,
   joinList,
 } from "./foodTags";
@@ -34,7 +33,6 @@ import {
   isPresetSelected,
   removeCustom,
   sameRestrictions,
-  selectedPresets,
   setCustomSeverity,
   setTagSeverity,
   togglePreset,
@@ -42,7 +40,9 @@ import {
   type DietPreset,
   type Restrictions,
 } from "./restrictions";
-import { Chip, RemovableChip } from "./Chip";
+import { Chip } from "./Chip";
+import { FoodTile } from "../components/FoodTile";
+import { FoodChip } from "../components/FoodChip";
 import "./dietary.css";
 
 type Props = {
@@ -238,35 +238,33 @@ export function RestrictionsPage({
     setCustomNote(null);
   }
 
-  const selected = selectedPresets(draft);
-  const dietOf = (tag: FoodTag) =>
-    selected.find((p) => p.tags.includes(tag))?.label;
-  const entryFor = (tag: FoodTag): Entry | null => {
-    const t = draft.tags.find((x) => x.tag === tag);
-    return t ? { kind: "tag", item: tag, severity: t.severity } : null;
+  const severityOf = (kind: Entry["kind"], item: string) =>
+    (kind === "tag"
+      ? draft.tags.find((t) => t.tag === item)
+      : draft.custom.find((c) => c.label === item)
+    )?.severity;
+  // Flip a picked food between "only me" and "whole event" (the ⚠ badge).
+  const toggleWholeEvent = (kind: Entry["kind"], item: string) => {
+    const severity = severityOf(kind, item);
+    if (!severity) return;
+    const next = severity === "whole_event" ? "only_me" : "whole_event";
+    setSeverity({ kind, item, severity } as Entry, next);
   };
-
-  // A box with the whole-event switch for every selected allergy, and for
-  // other foods and custom items the user picked themselves. Foods a diet
-  // turned on don't get one unless already whole_event: a vegetarian list
-  // would otherwise show seven boxes.
-  const allergyEntries = ALLERGY_TAGS.map(entryFor).filter(
-    (e): e is Entry => e !== null,
-  );
-  const otherEntries: Entry[] = [
-    ...OTHER_FOOD_TAGS.map(entryFor).filter(
-      (e): e is Entry =>
-        e !== null &&
-        (!dietOf(e.item as FoodTag) || e.severity === "whole_event"),
-    ),
-    ...[...draft.custom]
-      .sort((a, b) => a.label.localeCompare(b.label))
-      .map((c): Entry => ({
-        kind: "custom",
-        item: c.label,
-        severity: c.severity,
-      })),
-  ];
+  // Tapping a food steps through: off → only me → whole event → off.
+  // Typed-in foods are removed with their ×, so they only switch between
+  // only me and whole event.
+  const cycleFood = (kind: Entry["kind"], item: string) => {
+    const severity = severityOf(kind, item);
+    if (kind === "tag" && !severity) {
+      edit(toggleTag(draft, item as FoodTag, "only_me"));
+    } else if (kind === "tag" && severity === "whole_event") {
+      edit(toggleTag(draft, item as FoodTag));
+    } else {
+      toggleWholeEvent(kind, item);
+    }
+  };
+  const isWholeEvent = (kind: Entry["kind"], item: string) =>
+    severityOf(kind, item) === "whole_event";
   const notes = DIET_PRESETS.filter(
     (p) => p.note && isPresetSelected(draft, p),
   ).map((p) => p.note!);
@@ -283,27 +281,27 @@ export function RestrictionsPage({
 
       <fieldset className="dt-fieldset" disabled={saving}>
         <legend className="dt-label">Allergies</legend>
-        <div className="dt-chipset">
+        <p className="dt-help food-hint">
+          Tap once if you can't eat it. Tap again to ask everyone to avoid it{" "}
+          <span className="food-hint-badge" aria-hidden="true">
+            ⚠
+          </span>
+          . A third tap clears it.
+        </p>
+        <div className="food-tiles">
           {ALLERGY_TAGS.map((tag) => (
-            <Chip
+            <FoodTile
               key={tag}
+              tag={tag}
+              label={FOOD_TAG_LABELS[tag]}
               pressed={hasTag(draft, tag)}
+              wholeEvent={isWholeEvent("tag", tag)}
               title={FOOD_TAG_HINTS[tag]}
-              onClick={() => edit(toggleTag(draft, tag))}
-            >
-              {FOOD_TAG_LABELS[tag]}
-            </Chip>
+              onClick={() => cycleFood("tag", tag)}
+              onToggleWholeEvent={() => toggleWholeEvent("tag", tag)}
+            />
           ))}
         </div>
-        {allergyEntries.map((entry) => (
-          <WholeEventBox
-            key={entry.item}
-            entry={entry}
-            diet={dietOf(entry.item as FoodTag)}
-            disabled={saving}
-            onChange={(severity) => setSeverity(entry, severity)}
-          />
-        ))}
       </fieldset>
 
       <fieldset className="dt-fieldset" disabled={saving}>
@@ -337,22 +335,27 @@ export function RestrictionsPage({
         <legend className="dt-label">Other foods</legend>
         <div className="dt-chipset">
           {OTHER_FOOD_TAGS.map((tag) => (
-            <Chip
+            <FoodChip
               key={tag}
+              label={FOOD_TAG_LABELS[tag]}
               pressed={hasTag(draft, tag)}
+              wholeEvent={isWholeEvent("tag", tag)}
               title={FOOD_TAG_HINTS[tag]}
-              onClick={() => edit(toggleTag(draft, tag))}
-            >
-              {FOOD_TAG_LABELS[tag]}
-            </Chip>
+              onClick={() => cycleFood("tag", tag)}
+              onToggleWholeEvent={() => toggleWholeEvent("tag", tag)}
+            />
           ))}
           {[...draft.custom]
             .sort((a, b) => a.label.localeCompare(b.label))
             .map((c) => (
-              <RemovableChip
+              <FoodChip
                 key={c.label}
                 label={itemLabel("custom", c.label)}
+                pressed
+                wholeEvent={c.severity === "whole_event"}
                 onRemove={() => edit(removeCustom(draft, c.label))}
+                onClick={() => cycleFood("custom", c.label)}
+                onToggleWholeEvent={() => toggleWholeEvent("custom", c.label)}
               />
             ))}
         </div>
@@ -382,14 +385,6 @@ export function RestrictionsPage({
           {customNote.text}
         </p>
       )}
-      {otherEntries.map((entry) => (
-        <WholeEventBox
-          key={`${entry.kind}:${entry.item}`}
-          entry={entry}
-          disabled={saving}
-          onChange={(severity) => setSeverity(entry, severity)}
-        />
-      ))}
 
       {notice?.kind === "error" && (
         <div className="dt-alert red" role="alert">
@@ -437,62 +432,5 @@ export function RestrictionsPage({
         </button>
       </div>
     </section>
-  );
-}
-
-// Figma's per-allergy box: the food on the left, "Make the whole event
-// peanut-free" and its switch on the right. `diet` names the selected diet
-// that turned the food on, if any (a vegetarian list lights Fish too).
-function WholeEventBox({
-  entry,
-  diet,
-  disabled,
-  onChange,
-}: {
-  entry: Entry;
-  diet?: string;
-  disabled: boolean;
-  onChange: (severity: RestrictionSeverity) => void;
-}) {
-  const id = useId();
-  const label = itemLabel(entry.kind, entry.item);
-  const free = freeName(entry.kind, entry.item);
-  const on = entry.severity === "whole_event";
-  return (
-    <div className={`dt-box${on ? " is-on" : ""}`}>
-      <div className="dt-box-main">
-        <div className="dt-box-title">{label}</div>
-        <div className="dt-box-sub">
-          {on
-            ? "Guests are asked not to bring it."
-            : diet
-              ? `Part of ${diet}. Only flagged for you.`
-              : "Only flagged for you."}
-        </div>
-      </div>
-      <label className="dt-box-switch" htmlFor={id}>
-        <span className="dt-box-switch-text">
-          <b>
-            {free
-              ? `Make the whole event ${free}`
-              : `Keep ${label.toLowerCase()} off the whole menu`}
-          </b>
-          <small>For allergies triggered by airborne exposure</small>
-        </span>
-        <span className="dt-switch">
-          <input
-            id={id}
-            type="checkbox"
-            role="switch"
-            checked={on}
-            disabled={disabled}
-            onChange={(e) =>
-              onChange(e.target.checked ? "whole_event" : "only_me")
-            }
-          />
-          <span className="dt-track" aria-hidden="true" />
-        </span>
-      </label>
-    </div>
   );
 }

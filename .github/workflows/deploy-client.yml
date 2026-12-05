@@ -2,7 +2,7 @@ name: Deploy client
 on:
   push:
     branches: [main]
-    paths: ["client/**", "package-lock.json"]
+    paths: ["client/**", "shared/**", "package-lock.json"]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,10 @@ jobs:
     env:
       DATABASE_URL: postgresql://placeholder
       VITE_API_URL: ${{ vars.VITE_API_URL }}
+      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
