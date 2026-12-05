@@ -5,6 +5,7 @@ import { Button } from "../components/Button";
 import { Drawer } from "../components/Drawer";
 import { ErrorText } from "../components/ErrorText";
 import { Field } from "../components/Field";
+import { Stepper } from "../components/Stepper";
 import { useSubmit } from "../hooks/useSubmit";
 
 type Props = {
@@ -47,7 +48,7 @@ export function CategoryDrawer({ eventId, category, onClose, onSaved }: Props) {
       title={category ? "Edit category" : "Add category"}
       onClose={onClose}
     >
-      <form className="drawer-body stack" onSubmit={handleSubmit}>
+      <form className="drawer-body stack soft-ring" onSubmit={handleSubmit}>
         <Field
           label="Name"
           value={name}
@@ -56,15 +57,15 @@ export function CategoryDrawer({ eventId, category, onClose, onSaved }: Props) {
           required
           pattern=".*\S.*"
         />
-        <Field
-          label="Dishes needed"
-          type="number"
-          min={1}
-          max={99}
-          value={target}
-          onChange={(e) => setTarget(e.target.value)}
-          required
-        />
+        <div className="field">
+          <span aria-hidden="true">Dishes needed</span>
+          <Stepper
+            value={target}
+            onChange={setTarget}
+            label="Dishes needed"
+            name={name.trim() ? `dishes for ${name.trim()}` : "dishes"}
+          />
+        </div>
         <ErrorText>{error}</ErrorText>
         <div className="row end">
           {category && (

@@ -30,6 +30,11 @@ type Props = {
   refreshMs?: number;
   // The owner tapped "Bring <winner>": rename the dish (PATCH the claim).
   onUseWinner?: (poll: PollDetail, label: string) => void;
+  // Opens "Ask the group" for this dish (one of myClaims), e.g. right after
+  // the guest claimed a spot with "Let the group decide". onStartDone runs
+  // when that form is sent or cancelled.
+  startFor?: number;
+  onStartDone?: () => void;
 };
 
 export function PollsPanel({
@@ -38,6 +43,8 @@ export function PollsPanel({
   api = pollsApi,
   refreshMs = 30_000,
   onUseWinner,
+  startFor,
+  onStartDone,
 }: Props) {
   const [polls, setPolls] = useState<PollDetail[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -105,7 +112,13 @@ export function PollsPanel({
   async function create(claimId: number, body: CreatePollBody) {
     const poll = await api.create(claimId, body);
     setPolls((list) => replacePoll(list ?? [], poll));
+    stopCreating();
+  }
+
+  const showForm = creating || startFor !== undefined;
+  function stopCreating() {
     setCreating(false);
+    onStartDone?.();
   }
 
   return (
@@ -117,7 +130,7 @@ export function PollsPanel({
           </h2>
           <p className="dt-sub">Help each other decide what to bring.</p>
         </div>
-        {myClaims.length > 0 && !creating && (
+        {myClaims.length > 0 && !showForm && (
           <button
             type="button"
             className="dt-btn secondary sm"
@@ -128,11 +141,13 @@ export function PollsPanel({
         )}
       </div>
 
-      {creating && (
+      {showForm && (
         <CreatePollForm
+          key={startFor ?? "new"}
           claims={myClaims}
+          initialClaimId={startFor}
           onCreate={create}
-          onCancel={() => setCreating(false)}
+          onCancel={stopCreating}
         />
       )}
 
@@ -162,11 +177,11 @@ export function PollsPanel({
           <p className="dt-polls-empty">Loading polls…</p>
         )
       ) : polls.length === 0 ? (
-        !creating && (
+        !showForm && (
           <p className="dt-polls-empty">
             {myClaims.length > 0
               ? "No polls yet. Not sure which drink or dessert to bring? Ask the group."
-              : "No polls yet. Claim a dish, then ask the group what to bring."}
+              : "No polls yet. Not sure what to bring? Save a spot with + and let the group vote."}
           </p>
         )
       ) : (

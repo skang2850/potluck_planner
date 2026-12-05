@@ -19,13 +19,17 @@ export function EventAvoidBanner({ avoid }: { avoid: DishConflict[] }) {
 
   return (
     <div className="dt dt-alert red dt-banner" role="note">
+      {/* The ! and the title sit side by side; the two sentences stack
+          to their right, each on its own line. */}
       <AlertIcon />
-      <p>
-        <b className="dt-alert-title">
-          {free ? `${capitalize(free)} event` : "Some foods are off the menu"}
-        </b>{" "}
-        A guest asked the whole event to avoid {names}. Please don't bring
-        anything containing {one ? "it" : "them"}.
+      <b className="dt-alert-title">
+        {free ? `${capitalize(free)} event` : "Some foods are off the menu"}
+      </b>
+      <p className="dt-banner-text">
+        <span>A guest asked the whole event to avoid {names}.</span>
+        <span>
+          Please don't bring anything containing {one ? "it" : "them"}.
+        </span>
       </p>
     </div>
   );

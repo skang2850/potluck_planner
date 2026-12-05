@@ -13,9 +13,15 @@ type Props = {
   event: EventDetail;
   onClose: () => void;
   onSaved: () => void;
+  onCancelEvent: () => void; // asks to confirm, then cancels for everyone
 };
 
-export function EditEventDrawer({ event, onClose, onSaved }: Props) {
+export function EditEventDrawer({
+  event,
+  onClose,
+  onSaved,
+  onCancelEvent,
+}: Props) {
   const { busy, error, run } = useSubmit();
   const [draft, setDraft] = useState<EventDraft>({
     name: event.name,
@@ -43,6 +49,15 @@ export function EditEventDrawer({ event, onClose, onSaved }: Props) {
         <EventFields value={draft} onChange={setDraft} />
         <ErrorText>{error}</ErrorText>
         <div className="row end">
+          {/* Out of the way on the left, apart from Save. */}
+          <Button
+            variant="link"
+            className="cancel-event"
+            disabled={busy}
+            onClick={onCancelEvent}
+          >
+            Cancel event
+          </Button>
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>

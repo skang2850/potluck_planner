@@ -26,7 +26,7 @@
   --on-button: var(--bluewood);
   --accent: var(--tangerine);
   --accent-tint: #ffdcb4;
-  --accent-tint-strong: #ffc793;
+  --accent-tint-strong: #ffc793; /* hovered light buttons */
   --danger: var(--apple-blossom);
   --danger-ink: #8a372b;
   --danger-tint: #f8d0c3;
@@ -100,21 +100,18 @@ textarea {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
-/* Text boxes never get the dark outline: the box you're typing in turns a
-   deeper orange instead. ":root" makes this win over the dietary and social
-   styles too. Checkboxes, switches and buttons keep their keyboard outline. */
+/* The text box you're typing in gets an orange ring just inside its edge
+   (following its rounded corners); its fill stays the same. ":root" makes
+   this win over the dietary and social styles too. Checkboxes, switches
+   and buttons keep their keyboard outline. */
 :root
   :is(
     input:not([type="checkbox"], [type="radio"], [type="range"]),
     textarea,
     select
   ):focus {
-  outline: none;
-  background: var(--accent-tint-strong);
-}
-/* The number in the − 2 + stepper has no box, so no fill either. */
-:root .stepper input:focus {
-  background: none;
+  outline: 2px solid var(--button);
+  outline-offset: -2px;
 }
 
 /* Recolors the dietary and social components, which define their own --dt-*
@@ -155,6 +152,12 @@ textarea {
 }
 :root .dt-btn.primary:hover:not(:disabled) {
   background: var(--button-hover);
+}
+/* Light buttons match .btn.secondary in App.css: no outline, no shadow. */
+:root .dt-btn.secondary {
+  border-color: transparent;
+  background: var(--card);
+  transition: background 0.15s;
 }
 /* Outlined, because the tint alone is faint on the orange page. */
 :root .dt-alert.red {
@@ -276,7 +279,6 @@ textarea {
     background: var(--accent-tint-strong);
   }
   :root .dt-btn.secondary:hover:not(:disabled) {
-    border-color: var(--button);
     background: var(--accent-tint-strong);
   }
 }

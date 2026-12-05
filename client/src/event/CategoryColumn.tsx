@@ -44,11 +44,26 @@ export function CategoryColumn({
             <span className="muted">
               {filledCount} of {targetCount}
             </span>
-            <span className="progress" aria-hidden="true">
+            <span
+              className="progress"
+              data-level={
+                filledCount === 0
+                  ? "empty"
+                  : filledCount >= targetCount
+                    ? "full"
+                    : "some"
+              }
+              aria-hidden="true"
+            >
+              {/* At 0 the CSS gives it a small red stub instead. */}
               <span
-                style={{
-                  width: `${Math.min(100, (filledCount / targetCount) * 100)}%`,
-                }}
+                style={
+                  filledCount > 0
+                    ? {
+                        width: `${Math.min(100, (filledCount / targetCount) * 100)}%`,
+                      }
+                    : undefined
+                }
               />
             </span>
           </span>

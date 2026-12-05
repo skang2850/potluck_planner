@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { createCategory, createEvent } from "../api";
 import { Button } from "../components/Button";
 import { ErrorText } from "../components/ErrorText";
+import { Stepper } from "../components/Stepper";
 import { errorMessage } from "../dietary/api";
 import { EventFields } from "../event/EventFields";
 import { EMPTY_EVENT, type EventDraft } from "../event/eventDraft";
@@ -72,9 +73,6 @@ export function CreateEventPage() {
     });
   }
 
-  const setTarget = (index: number, n: number) =>
-    editCategory(index, { target: String(Math.min(99, Math.max(1, n))) });
-
   return (
     <form
       className="card narrow stack soft-form create-event"
@@ -127,34 +125,12 @@ export function CreateEventPage() {
                   pattern=".*\S.*"
                 />
               </div>
-              <div className="stepper">
-                <button
-                  type="button"
-                  aria-label={`Fewer ${c.name || `category ${i + 1}`}`}
-                  disabled={Number(c.target) <= 1}
-                  onClick={() => setTarget(i, Number(c.target) - 1)}
-                >
-                  <StepIcon plus={false} />
-                </button>
-                <input
-                  aria-label={`Dishes needed for ${c.name || `category ${i + 1}`}`}
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={99}
-                  value={c.target}
-                  onChange={(e) => editCategory(i, { target: e.target.value })}
-                  required
-                />
-                <button
-                  type="button"
-                  aria-label={`More ${c.name || `category ${i + 1}`}`}
-                  disabled={Number(c.target) >= 99}
-                  onClick={() => setTarget(i, Number(c.target) + 1)}
-                >
-                  <StepIcon plus />
-                </button>
-              </div>
+              <Stepper
+                value={c.target}
+                onChange={(target) => editCategory(i, { target })}
+                label={`Dishes needed for ${c.name || `category ${i + 1}`}`}
+                name={c.name || `category ${i + 1}`}
+              />
               <button
                 type="button"
                 className="icon-btn"
@@ -203,24 +179,5 @@ export function CreateEventPage() {
         </Button>
       </div>
     </form>
-  );
-}
-
-// Outlined circle with a − or + inside, for the "how many" stepper.
-function StepIcon({ plus }: { plus: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="26"
-      height="26"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="10.2" />
-      <path d={plus ? "M7.5 12h9M12 7.5v9" : "M7.5 12h9"} />
-    </svg>
   );
 }

@@ -1,7 +1,10 @@
 import { useState } from "react";
-import { Button } from "../components/Button";
+import { MetaIcon } from "../components/MetaIcon";
 import { inviteLink } from "../utils/invites";
 
+// A small pill next to the event's name: the invite code, and a button that
+// copies the full link. The code is for reading out loud; the link is for
+// sending in a message. Both work in "Join now" on the My events page.
 export function InviteBox({ code }: { code: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const link = inviteLink(code);
@@ -18,12 +21,24 @@ export function InviteBox({ code }: { code: string }) {
 
   return (
     <div className="invite-box">
-      <span>
-        Invite code: <b>{code}</b>
+      <span className="invite-chip">
+        <span className="invite-code" title="Invite code">
+          <MetaIcon name="ticket" />
+          <span className="sr-only">Invite code </span>
+          <b>{code}</b>
+        </span>
+        <button
+          type="button"
+          className="invite-copy"
+          aria-label={status === "copied" ? "Link copied" : "Copy invite link"}
+          onClick={() => void copy()}
+        >
+          <MetaIcon name="link" />
+          <span aria-hidden="true">
+            {status === "copied" ? "Copied!" : "Copy link"}
+          </span>
+        </button>
       </span>
-      <Button variant="secondary" onClick={() => void copy()}>
-        {status === "copied" ? "Copied!" : "Copy invite link"}
-      </Button>
       {status === "failed" && (
         <input
           aria-label="Invite link"

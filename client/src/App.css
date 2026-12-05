@@ -48,19 +48,21 @@
   border: 0;
   border-bottom: 3px solid transparent;
   background: none;
-  color: var(--muted);
+  /* Navy, a little see-through when it's not the current page: warmer
+     than grey on the orange band. Weight stays fixed so hovering never
+     shifts the links (or the bar under the current one). */
+  color: var(--ink);
+  opacity: 0.72;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  transition: opacity 0.15s;
 }
-.topbar nav a.active {
-  color: var(--ink);
-}
+.topbar nav a.active,
 .topbar nav a:not(.active):hover,
 .topbar nav button:hover {
-  border-color: var(--button);
-  color: var(--ink);
+  opacity: 1; /* the navy bar only moves on click */
 }
 .topbar-tools {
   display: flex;
@@ -399,19 +401,21 @@ h2 + p,
 .btn.primary:hover:not(:disabled) {
   background: var(--button-hover);
 }
+/* Light buttons: no outline or shadow; hover fills them orange (deeper
+   than a text box you're typing in). */
 .btn.secondary {
   background: var(--card);
-  border-color: var(--line-strong);
   color: var(--ink);
+  transition: background 0.15s;
 }
 .btn.secondary:hover:not(:disabled) {
-  border-color: var(--button);
   background: var(--accent-tint-strong);
 }
+/* Like the light buttons, with red text; hover tints it red. */
 .btn.danger {
   background: var(--card);
-  border-color: var(--danger);
   color: var(--danger-ink);
+  transition: background 0.15s;
 }
 .btn.danger:hover:not(:disabled) {
   background: var(--danger-tint);
@@ -425,6 +429,32 @@ h2 + p,
 }
 .btn.link:hover {
   text-decoration: underline;
+}
+/* "Edit" next to each menu category: quieter than the category name. */
+.acc-head .btn.link {
+  color: var(--muted);
+  font-weight: 600;
+}
+.acc-head .btn.link:hover {
+  color: var(--ink);
+}
+/* Red * after the label of every required field in the event forms.
+   Screen readers already announce "required" from the input itself. */
+.soft-form .field:has(:required) > :is(span, legend)::after {
+  content: " *";
+  color: var(--hover-red);
+}
+/* The same * in the poll form, plus a plain note next to it (the labels
+   there are in capitals; the note isn't). */
+.dt-req {
+  color: var(--hover-red);
+}
+.dt-label-note {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: 0.03em;
 }
 
 /* ---- forms ---- */
@@ -472,6 +502,31 @@ legend {
   gap: 8px;
 }
 
+/* Checkbox with a bold line and a muted line under it (claim form). */
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--accent-tint);
+  cursor: pointer;
+}
+.check-row input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--button);
+}
+.check-row > span {
+  display: grid;
+  gap: 2px;
+}
+.check-row .muted {
+  font-size: 13px;
+}
+
 /* ---- create event ---- */
 .create-event {
   max-width: 600px;
@@ -490,19 +545,14 @@ legend {
 .form-head h1 {
   font-size: 24px;
 }
-/* Orange band across the top of the create-event card, like the login page. */
-.create-event > .form-head {
-  margin: -36px -36px 4px;
-  padding: 26px 28px 26px 36px;
-  border-radius: calc(var(--radius) + 24px) calc(var(--radius) + 24px) 0 0;
-  background: var(--band);
-  color: var(--on-band);
-}
-.create-event > .form-head .icon-btn {
-  color: var(--on-band);
-}
-.create-event > .form-head .icon-btn:hover {
-  background: rgba(255, 235, 210, 0.3);
+/* Like the login page: an orange band across the top of the screen (behind
+   the nav bar too), and the card starting on it. Also on Profile. */
+:root:has(.create-event, .profile) {
+  background: linear-gradient(
+      var(--band) max(48dvh, 300px),
+      transparent max(48dvh, 300px)
+    )
+    var(--bg);
 }
 .icon-btn {
   display: grid;
@@ -584,38 +634,35 @@ fieldset.field {
   border-color: transparent;
   background: var(--card);
 }
-.soft-form .panel .cat-name input:focus {
-  outline: none;
-  border-color: var(--line-strong);
-}
-/* ⊖ 2 ⊕ counter: outlined round buttons, no box behind. */
+/* − 2 + counter: small round buttons, colored like the + on the event page. */
 .stepper {
   display: grid;
-  grid-template-columns: 32px 1fr 32px;
+  grid-template-columns: 26px 1fr 26px;
   align-items: center;
   height: 44px;
 }
 .stepper button {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: none;
+  background: var(--accent-tint-strong);
   color: var(--ink);
   cursor: pointer;
+  transition: background 0.15s;
 }
-/* Hover fills the inside of the outlined circle. */
-.stepper button:hover:not(:disabled) circle {
-  fill: var(--accent-tint-strong);
+.stepper button:hover:not(:disabled) {
+  background: var(--button);
 }
 .stepper button:disabled {
+  background: none;
   color: var(--line-strong);
   cursor: default;
 }
-.soft-form .panel .stepper input {
+:is(.soft-form .panel, .drawer) .stepper input {
   min-height: 0;
   height: 100%;
   width: 100%;
@@ -626,6 +673,15 @@ fieldset.field {
   font-size: 17px;
   text-align: center;
   appearance: textfield;
+}
+/* In the category window the counter sits under its label, at its own
+   size rather than a table column's. */
+.drawer .stepper {
+  width: 132px;
+}
+/* The number has no box, so no ring around it while typing. */
+:root .stepper input[type="number"]:focus {
+  outline: none;
 }
 .stepper input::-webkit-inner-spin-button,
 .stepper input::-webkit-outer-spin-button {
@@ -668,11 +724,22 @@ fieldset.field {
   border-color: transparent;
   background: var(--accent-tint);
 }
-/* A deeper fill shows which box you're typing in, instead of an outline. */
-.auth-form .field input:focus,
-.soft-form .field :is(input, textarea):focus {
-  outline: none;
-  background: var(--accent-tint-strong);
+/* Every text box in these forms (category names included) gets the
+   softer tangerine ring; so do the dish and category windows below.
+   Boxes elsewhere keep the stronger orange ring from index.css. */
+:root .auth-form .field input:focus,
+:root .soft-form .field :is(input, textarea):focus {
+  outline-color: var(--accent);
+}
+/* The edit-dish and edit-category windows use the soft ring too, for
+   every text box in them (the ingredient box included). */
+:root
+  .soft-ring
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"]),
+    textarea
+  ):focus {
+  outline-color: var(--accent);
 }
 .auth-form .btn {
   gap: 10px;
@@ -783,11 +850,9 @@ fieldset.field {
 .join-form .btn {
   flex: none;
 }
-/* No dark outline while typing: the box turns a deeper orange instead. */
-.join-form input:focus {
-  outline: none;
-  border-color: var(--line-strong);
-  background: var(--accent-tint-strong);
+/* No outline on the invite box; its cream fill shows on the orange page. */
+.join-form input {
+  border-color: transparent;
 }
 
 /* Hosting and Joined side by side; stacked on narrow screens. */
@@ -856,6 +921,12 @@ fieldset.field {
   color: var(--on-button);
   line-height: 1.1;
 }
+/* Events you host get a navy square with orange text; ones you joined
+   keep the orange square with navy text. */
+.home-box.is-host .date-badge {
+  background: var(--bluewood);
+  color: var(--button); /* the same orange as the joined squares */
+}
 .date-badge span {
   font-size: 11px;
   font-weight: 650;
@@ -873,6 +944,21 @@ fieldset.field {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* An icon in front of the date and the place. The text after it still
+   cuts off with "…" when the row is too narrow. */
+.event-row-text > .meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.event-row-text > .meta > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meta-icon {
+  flex: none;
 }
 /* Time, then the name, then the place. */
 .event-row-text .muted {
@@ -899,9 +985,99 @@ fieldset.field {
 }
 
 /* ---- event page ---- */
+/* Date and place under the title, each with its icon. */
+.event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.centered .event-meta {
+  justify-content: center;
+}
+.event-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Event name and its pencil; the invite pill sits under them. */
+/* The name is centered on its own; the pencil hangs just past its end,
+   so it doesn't push the name off center. The side margins leave room
+   for the pencil when a long name fills the line. */
+.title-row {
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 96px);
+  margin-inline: auto;
+}
+/* Full width, so the limit above is measured against the page, not the
+   shorter lines under the title (which made long names wrap early). */
+.centered .page-head > div {
+  width: 100%;
+}
+.title-row h1 {
+  min-width: 0;
+}
+.title-row > .icon-btn {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  margin-left: 8px;
+  transform: translateY(-50%);
+}
+/* The invite pill: [ticket CODE | link Copy link]. */
 .invite-box {
-  display: grid;
-  gap: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0 34px; /* room before the date, place and guests */
+}
+.invite-box input {
+  flex-basis: 100%;
+}
+.invite-chip {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 13px;
+}
+.invite-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 14px;
+  letter-spacing: 0.06em;
+}
+.invite-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: stretch;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.invite-copy:hover {
+  background: var(--accent-tint-strong);
+}
+/* "Cancel event" in the edit drawer: red, pushed to the far left. */
+.btn.link.cancel-event {
+  margin-right: auto;
+  color: var(--danger-ink);
+}
+/* "+ Add category" under the menu (hosts). */
+.menu-box > .add-row {
+  justify-self: center;
+  align-self: center;
 }
 .columns {
   display: grid;
@@ -939,6 +1115,20 @@ fieldset.field {
   display: block;
   height: 100%;
   background: var(--accent);
+  transition:
+    width 0.3s ease,
+    background 0.3s ease;
+}
+/* Nothing claimed yet: the whole bar is red. Some claimed: orange.
+   All claimed: green. */
+.progress[data-level="empty"] {
+  background: #e8a294; /* a soft red */
+}
+.progress[data-level="empty"] span {
+  display: none; /* no fill yet, just the red track */
+}
+.progress[data-level="full"] span {
+  background: var(--green);
 }
 .heads-up {
   color: var(--amber-ink);
@@ -1075,17 +1265,184 @@ fieldset.field {
   border-radius: calc(var(--radius-card) + 6px);
   background: rgba(255, 245, 232, 0.55);
 }
-/* Menu on the left, polls on the right; stacked on narrower screens. */
-.board-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* menu : polls */
-  align-items: start;
-  gap: 32px;
+/* No outlines on the event page's boxes: the fill alone separates them.
+   A dish that conflicts with someone's allergy keeps its red outline. */
+:root
+  :is(.board-box, .polls-drawer)
+  :is(.card, .dt-card, .dt-poll, .dt-polls-empty, .dt-poll-option),
+:root .board-box .dt-dish-card:not(.is-conflict) {
+  border: 0;
 }
-@media (max-width: 1000px) {
-  .board-split {
-    grid-template-columns: minmax(0, 1fr);
+/* Poll options drew a ring on hover; the deeper fill is enough. */
+@media (hover: hover) {
+  :root .polls-drawer .dt-poll-option:hover:not(:disabled) {
+    box-shadow: none;
   }
+}
+/* The menu is the page's one big box; polls open from its corner button. */
+.menu-box {
+  position: relative;
+  width: min(640px, 100%);
+  margin-inline: auto;
+}
+.poll-btn {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.poll-btn:hover {
+  background: var(--accent-tint-strong);
+}
+/* How many polls are open: orange, so it isn't mistaken for the red
+   notification badge on the bell. */
+.poll-count {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border: 2px solid var(--card);
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--on-button);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+/* The hint above the button. Screen readers get the button's label. */
+/* Centered over the button, with a small arrow pointing down at it. */
+.poll-btn::before,
+.poll-btn::after {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+.poll-btn::before {
+  content: "";
+  bottom: calc(100% + 3px);
+  left: 50%;
+  border: 6px solid transparent;
+  border-top-color: var(--ink);
+  border-bottom: 0;
+  transform: translate(-50%, 4px);
+}
+.poll-btn::after {
+  content: attr(data-tip);
+  bottom: calc(100% + 9px);
+  left: 50%;
+  z-index: 5;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--card);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translate(-50%, 4px);
+}
+/* Shown for 5 seconds starting 3 seconds after the page opens (see
+   PollButton in EventPage), and on hover for mouse users. */
+.poll-btn.show-tip::before,
+.poll-btn.show-tip::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@media (hover: hover) {
+  .poll-btn:hover::before,
+  .poll-btn:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+/* Phones: no room to the right of the button, so the hint ends at its
+   right edge instead (the arrow stays centered). */
+@media (max-width: 560px) {
+  .poll-btn::after {
+    left: auto;
+    right: 0;
+    transform: translateY(4px);
+  }
+  .poll-btn.show-tip::after {
+    transform: none;
+  }
+}
+/* Each poll is its own light-orange card in the polls window; the
+   answers inside stay cream so they read as rows on it. */
+:root .polls-drawer .dt-poll {
+  background: var(--accent-tint);
+}
+/* Vote bars one step deeper, or they'd vanish into the card. */
+:root .polls-drawer .dt-poll-fill {
+  background: var(--accent-tint-strong);
+}
+/* The drawer already says "Polls", so the panel's own heading is hidden;
+   its "+ Start a poll" button stays. */
+.polls-drawer .dt-polls-head > div:first-child {
+  display: none;
+}
+.polls-drawer .dt-polls-head {
+  justify-content: flex-end;
+}
+
+/* The "Dairy-free event" banner: as wide as the menu, not the page. */
+:root .centered > .dt-banner {
+  flex-wrap: wrap;
+  align-items: center;
+  width: min(640px, 100%);
+  margin-inline: auto;
+  justify-content: center; /* the whole group sits in the middle */
+  gap: 6px 44px; /* wide space between the title and the sentences */
+  border: 0;
+  /* Dark red (the "Cancel event" red) with peachy-orange text, the same
+     color as the title. */
+  background: var(--danger-ink);
+  color: var(--accent-tint-strong);
+  text-align: left;
+}
+/* One sentence per line, both starting at the same spot. On a phone the
+   pair drops under the title. */
+.dt-banner-text {
+  display: grid;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+/* Phones: everything starts at the left, sentences under the title. */
+@media (max-width: 560px) {
+  :root .centered > .dt-banner {
+    justify-content: flex-start;
+  }
+  .dt-banner-text {
+    flex-basis: 100%;
+  }
+}
+:root .centered > .dt-banner .dt-alert-title {
+  color: var(--accent-tint-strong);
+}
+:root .centered > .dt-banner .dt-icon {
+  background: var(--accent-tint-strong);
+  color: var(--danger-ink);
+}
+.dt-banner .dt-alert-title {
+  flex: none;
+  margin-left: -32px; /* close to its ! (the gap above is for the text) */
+  margin-right: 0;
 }
 
 /* ---- centered pages: the dashboard and the event page ---- */
@@ -1149,17 +1506,48 @@ fieldset.field {
   justify-content: flex-end;
 }
 
-/* ---- drawer ---- */
+/* ---- drawer: a pop-up card in the middle of the screen ----
+   (Was a panel sliding in from the right edge.) On phones it rises from
+   the bottom instead, where thumbs reach it. */
 .drawer {
-  width: min(460px, 100%);
+  width: min(520px, calc(100% - 32px));
   max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0 0 0 auto;
+  height: fit-content; /* "auto" would stretch a modal to the full screen */
+  max-height: min(88dvh, 860px);
+  margin: auto;
   padding: 0;
+  overflow-y: auto;
   border: 0;
+  border-radius: calc(var(--radius) + 16px);
   background: var(--card);
   color: var(--ink);
+  box-shadow: 0 24px 60px rgba(27, 38, 50, 0.28);
+  animation: drawer-pop 0.2s ease-out;
+}
+@keyframes drawer-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@media (max-width: 560px) {
+  .drawer {
+    width: 100%;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: calc(var(--radius) + 12px) calc(var(--radius) + 12px) 0 0;
+    animation-name: drawer-rise;
+  }
+}
+@keyframes drawer-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation: none;
+  }
 }
 .drawer::backdrop {
   background: rgba(27, 38, 50, 0.5);
@@ -1233,10 +1621,6 @@ fieldset.field {
   .create-event {
     padding: 26px 20px;
   }
-  .create-event > .form-head {
-    margin: -26px -20px 2px;
-    padding: 20px 14px 20px 20px;
-  }
   .panel {
     padding: 14px 12px;
   }
@@ -1279,4 +1663,160 @@ fieldset.field {
   .invite-box {
     width: 100%;
   }
+}
+
+/* "Contains" chips in the claim form, colored like the allergy circles on
+   the Profile page: light orange with no outline, darker orange once picked
+   (never red: containing dairy isn't a warning). Hover previews the pick. */
+:root .dt-picker .dt-chip {
+  border-color: transparent;
+  background: var(--bg);
+  color: var(--ink);
+}
+:root .dt-picker .dt-chip.tone-red:is([aria-pressed="true"], .is-on) {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--ink);
+}
+:root .dt-picker .dt-chip .dt-x {
+  color: inherit;
+}
+@media (hover: hover) {
+  :root .dt-picker .dt-chip.tone-red:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--ink);
+  }
+}
+
+/* Dish cards on the menu: everyone's dishes get a light orange box, yours
+   a deeper one. A dish that clashes with someone's allergy keeps its red. */
+:root .board-box .dt-dish-card:not(.is-conflict) {
+  background: var(--accent-tint);
+}
+:root .board-box .dt-dish-card.is-mine:not(.is-conflict) {
+  background: var(--accent-tint-strong);
+}
+/* What a dish contains: calm cream pills with dark text, not red. Only a
+   food that clashes with someone's allergy stays red. */
+:root .board-box .dt-pill:not(.is-conflict) {
+  background: var(--card);
+  color: var(--ink);
+}
+
+/* The poll answer you voted for: no ring around it (the ✓ and the deeper
+   bar already say it's yours). */
+:root .polls-drawer .dt-poll-option[aria-pressed="true"] {
+  box-shadow: none;
+}
+/* "No polls yet…" gets as much room as the header above it, in a soft
+   box, so the window doesn't feel top-heavy. */
+:root .polls-drawer .dt-polls-empty {
+  margin: 8px 0;
+  padding: 36px 28px;
+  background: none;
+  color: #8f5420; /* warm orange-brown: orange, but still easy to read */
+  font-weight: 600;
+  line-height: 1.7;
+}
+.polls-drawer {
+  padding-bottom: 32px; /* even with the space above the content */
+}
+/* "+ Start a poll" gets bolder on hover. */
+:root .polls-drawer .dt-polls-head .dt-btn {
+  transition:
+    background 0.15s,
+    font-weight 0.15s;
+}
+:root .polls-drawer .dt-polls-head .dt-btn:hover:not(:disabled) {
+  font-weight: 800;
+}
+/* Without "+ Start a poll" the header row is empty: drop its space. */
+.polls-drawer .dt-polls-head:not(:has(button)) {
+  display: none;
+}
+
+/* Error on the invite page (e.g. a wrong code): styled like the
+   "Peanut-free event" banner, dark red with peach text and a ! circle. */
+.centered-page .card > .error-text {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 0;
+  background: var(--danger-ink);
+  color: var(--accent-tint-strong);
+}
+.centered-page .card > .error-text::before {
+  content: "!";
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-tint-strong);
+  color: var(--danger-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+/* "Go to my events": a little bolder on hover. */
+.back-link {
+  font-weight: 500;
+  transition: font-weight 0.15s;
+}
+.back-link:hover {
+  font-weight: 750;
+}
+
+/* The top of My events and of an event page (.hero) sits on the orange
+   band from the login page. The band starts behind the nav bar, spans the
+   whole window and ends a little under the hero, so it never cuts through
+   the boxes below. */
+.hero {
+  position: relative;
+  padding-bottom: 8px;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -200px; /* up past the nav bar and the page's top padding */
+  bottom: -40px;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
+  background: var(--band);
+}
+html {
+  overflow-x: clip; /* the band is 100vw wide, which counts the scrollbar */
+}
+/* Clear the band's bottom edge, leaving 32px under it. */
+.centered > .hero + * {
+  margin-top: 72px;
+}
+.stack.centered > .hero + * {
+  margin-top: 44px; /* the stack already adds 28px */
+}
+/* On the band, orange things would vanish: the main button goes navy and
+   the nav bar's underline goes navy too. */
+.hero .btn.primary {
+  background: var(--bluewood);
+  color: var(--karry);
+}
+.hero .btn.primary:hover:not(:disabled) {
+  background: #3a4866;
+}
+:root:has(.hero, .create-event, .profile) .nav-bar {
+  background: var(--ink);
+}
+
+/* On the event page's orange band, the guests and description are navy
+   (the grey was dull and hard to read on orange); the description is a
+   little smaller, so the lines still step down in importance. */
+.hero .event-meta.muted,
+.hero > div > p.muted {
+  color: var(--ink);
+}
+.hero > div > p.muted:not(.event-meta) {
+  font-size: 14px;
 }

@@ -43,7 +43,9 @@ function Invite({ code, signedIn }: { code: string; signedIn: boolean }) {
             ? `No event has the code "${code}". Check it with your host.`
             : error}
         </ErrorText>
-        <Link to="/">Go to my events</Link>
+        <Link to="/" className="back-link">
+          Go to my events
+        </Link>
       </>
     );
   }

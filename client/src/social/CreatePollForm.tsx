@@ -15,6 +15,7 @@ import type { CreatePollBody } from "./types";
 
 type Props = {
   claims: { id: number; dishName: string }[]; // the user's own dishes
+  initialClaimId?: number; // which dish starts picked; default the first
   onCreate: (claimId: number, body: CreatePollBody) => Promise<void>;
   onCancel: () => void;
 };
@@ -23,8 +24,13 @@ type Row = { key: number; text: string };
 
 const EXAMPLES = ["e.g. Lemonade", "e.g. Iced tea"];
 
-export function CreatePollForm({ claims, onCreate, onCancel }: Props) {
-  const [claimId, setClaimId] = useState(claims[0]?.id ?? 0);
+export function CreatePollForm({
+  claims,
+  initialClaimId,
+  onCreate,
+  onCancel,
+}: Props) {
+  const [claimId, setClaimId] = useState(initialClaimId ?? claims[0]?.id ?? 0);
   const [question, setQuestion] = useState("");
   const [rows, setRows] = useState<Row[]>([
     { key: 0, text: "" },
@@ -97,7 +103,10 @@ export function CreatePollForm({ claims, onCreate, onCancel }: Props) {
         )}
 
         <label className="dt-label dt-poll-gap" htmlFor={`${id}-q`}>
-          Question
+          Question{" "}
+          <span className="dt-req" aria-hidden="true">
+            *
+          </span>
         </label>
         <input
           id={`${id}-q`}
@@ -108,12 +117,17 @@ export function CreatePollForm({ claims, onCreate, onCancel }: Props) {
             setError(null);
           }}
           placeholder="e.g. Which drink should I bring?"
+          aria-required="true"
           maxLength={MAX_QUESTION + 20}
           autoFocus
         />
 
         <p className="dt-label dt-poll-gap" id={`${id}-choices`}>
-          Choices
+          Choices{" "}
+          <span className="dt-req" aria-hidden="true">
+            *
+          </span>{" "}
+          <span className="dt-label-note">at least two options</span>
         </p>
         <div role="group" aria-labelledby={`${id}-choices`}>
           {rows.map((row, i) => (
