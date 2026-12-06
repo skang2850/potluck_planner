@@ -116,6 +116,15 @@ h2 + p,
 .centered-page .band-title {
   color: var(--on-band);
 }
+/* A bit bigger logo on the log in, sign up and invite pages. */
+.centered-page .logo {
+  gap: 12px;
+  font-size: 30px;
+}
+.centered-page .logo img {
+  width: 42px;
+  height: 42px;
+}
 .band-title {
   margin-bottom: 8px;
   font-size: 34px;
@@ -123,6 +132,7 @@ h2 + p,
 }
 .centered-page .card {
   display: grid;
+  margin-top: 20px;
   gap: 22px;
   width: min(472px, 100%);
   padding: 40px;
