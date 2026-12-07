@@ -311,7 +311,7 @@ npm run build -w server
 npm run start -w server
 ```
 
-This compiles the server to `server/dist/` and runs the compiled output, the same way the deployed server runs.
+`build` type-checks the server without emitting files. `start` runs the TypeScript source with `tsx` (no watch), the same way the deployed server runs. The server isn't compiled to `dist/` because it imports runtime code from `shared/`, which is TypeScript source that plain `node` can't load.
 
 ---
 

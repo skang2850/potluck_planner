@@ -1,22 +1,21 @@
-// Firebase client setup. The config comes from client/.env.local (see .env.example).
-// These values identify the Firebase project; they are not secrets, but keep them
-// in env vars so each teammate (and the deploy workflow) can supply them.
+// Firebase client setup.
+// This config identifies the Firebase project and is public by design: it ships in the
+// JS bundle either way. Access is protected by Firebase Auth's authorized domains and by
+// the server verifying ID tokens, not by hiding these values.
+// Source: Firebase console → Project settings → General → Your apps → Web app → Config.
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { setAuthHeadersProvider } from "./dietary/api";
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  apiKey: "AIzaSyDVrSgazcW4IyVy_qw77-Jd3nJfdwowwzc",
+  authDomain: "potluck-planner-c8be0.firebaseapp.com",
+  projectId: "potluck-planner-c8be0",
+  storageBucket: "potluck-planner-c8be0.firebasestorage.app",
+  messagingSenderId: "857221350005",
+  appId: "1:857221350005:web:a8c9ef7fb516424aa32e3c",
+  measurementId: "G-P785JE8N4M",
 };
-
-if (!firebaseConfig.apiKey) {
-  console.error(
-    "Missing VITE_FIREBASE_* env vars. Copy client/.env.example to client/.env.local.",
-  );
-}
 
 export const auth = getAuth(initializeApp(firebaseConfig));
 
