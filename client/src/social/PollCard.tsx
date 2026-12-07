@@ -14,10 +14,13 @@ type Props = {
   onDelete: () => void;
   // Shown to the owner on a closed poll with a single winner.
   onUseWinner?: (label: string) => void;
+  // Off when the poll sits inside its own dish's card.
+  showDish?: boolean;
 };
 
 export function PollCard({
   poll,
+  showDish = true,
   busy = false,
   onVote,
   onClose,
@@ -37,9 +40,11 @@ export function PollCard({
     >
       <div className="dt-poll-head">
         <div>
-          <p className="dt-poll-for">
-            For {poll.dishName} · {poll.isMine ? "You" : poll.ownerName}
-          </p>
+          {showDish && (
+            <p className="dt-poll-for">
+              For {poll.dishName} · {poll.isMine ? "You" : poll.ownerName}
+            </p>
+          )}
           <h3 className="dt-poll-q" id={`${id}-q`}>
             {poll.question}
           </h3>

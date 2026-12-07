@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ClaimDetail, DishConflict, DishReach } from "@potluck/shared";
 import { Button } from "../components/Button";
 import { DishDietaryTags, dishCardClass } from "../dietary";
@@ -13,6 +14,7 @@ type Props = {
   canEdit: boolean; // the dish's owner or a host
   onEdit: () => void;
   onRemove: () => void;
+  children?: ReactNode; // the dish's polls
 };
 
 export function DishCard({
@@ -24,6 +26,7 @@ export function DishCard({
   canEdit,
   onEdit,
   onRemove,
+  children,
 }: Props) {
   return (
     <article className={dishCardClass(conflicts, isMine)}>
@@ -62,6 +65,7 @@ export function DishCard({
           </Button>
         </div>
       )}
+      {children}
     </article>
   );
 }

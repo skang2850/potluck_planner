@@ -1,23 +1,20 @@
-// "Polls" section for the event page: every poll in the event, open ones
-// first, plus "Start a poll" for guests who have claimed a dish.
+// "Polls" section listing every poll in the event, open ones first, plus
+// "Start a poll" for guests who have claimed a dish. The event page shows
+// polls under each dish instead (DishPolls); this is used by the preview.
 //
 //   <PollsPanel
 //     eventId={event.id}
 //     myClaims={myClaims.map((c) => ({ id: c.id, dishName: c.dishName }))}
 //     onUseWinner={(poll, label) => renameClaim(poll.claimId, label)}
 //   />
-//
-// Votes show at once and are sent in the background; if the server says no,
-// the list reloads. Refreshes every `refreshMs` so others' votes come in.
-import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { errorMessage } from "../dietary/api";
+import { useId, useState } from "react";
 import { AlertIcon } from "../dietary/Chip";
-import { pollsApi, type PollsApi } from "./api";
+import { type PollsApi } from "./api";
 import { CreatePollForm } from "./CreatePollForm";
 import { PollCard } from "./PollCard";
-import { applyVote, replacePoll, sortPolls } from "./polls";
-import type { CreatePollBody, PollDetail } from "./types";
-import { usePolling } from "./usePolling";
+import { sortPolls } from "./polls";
+import type { PollDetail } from "./types";
+import { usePolls } from "./usePolls";
 import "../dietary/dietary.css";
 import "./social.css";
 
@@ -40,80 +37,16 @@ type Props = {
 export function PollsPanel({
   eventId,
   myClaims,
-  api = pollsApi,
-  refreshMs = 30_000,
+  api,
+  refreshMs,
   onUseWinner,
   startFor,
   onStartDone,
 }: Props) {
-  const [polls, setPolls] = useState<PollDetail[] | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const state = usePolls(eventId, api, refreshMs);
+  const { polls, loadError, notice, busyId } = state;
   const [creating, setCreating] = useState(false);
-  const [busyId, setBusyId] = useState<number | null>(null);
-  // Requests in flight. A refresh then would undo a vote shown early.
-  const pending = useRef(0);
   const id = useId();
-
-  const load = useCallback(
-    () =>
-      pending.current > 0
-        ? Promise.resolve()
-        : api.list(eventId).then(
-            (list) => {
-              if (pending.current === 0) setPolls(list);
-              setLoadError(null);
-            },
-            (err: unknown) => setLoadError(errorMessage(err)),
-          ),
-    [api, eventId],
-  );
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-  usePolling(() => void load(), refreshMs);
-
-  async function mutate(
-    pollId: number,
-    action: () => Promise<PollDetail | null>,
-    early?: PollDetail,
-  ) {
-    pending.current += 1;
-    setNotice(null);
-    setBusyId(pollId);
-    if (early) setPolls((list) => list && replacePoll(list, early));
-    let failed = false;
-    try {
-      const result = await action();
-      setPolls(
-        (list) =>
-          list &&
-          (result
-            ? replacePoll(list, result)
-            : list.filter((p) => p.id !== pollId)),
-      );
-    } catch (err) {
-      failed = true;
-      setNotice(errorMessage(err));
-    } finally {
-      pending.current -= 1;
-      setBusyId(null);
-    }
-    if (failed) void load();
-  }
-
-  function vote(poll: PollDetail, optionId: number) {
-    const next = applyVote(poll, optionId);
-    if (next === poll) return;
-    void mutate(poll.id, () => api.vote(poll.id, optionId), next);
-  }
-
-  async function create(claimId: number, body: CreatePollBody) {
-    const poll = await api.create(claimId, body);
-    setPolls((list) => replacePoll(list ?? [], poll));
-    stopCreating();
-  }
 
   const showForm = creating || startFor !== undefined;
   function stopCreating() {
@@ -146,7 +79,10 @@ export function PollsPanel({
           key={startFor ?? "new"}
           claims={myClaims}
           initialClaimId={startFor}
-          onCreate={create}
+          onCreate={async (claimId, body) => {
+            await state.create(claimId, body);
+            stopCreating();
+          }}
           onCancel={stopCreating}
         />
       )}
@@ -167,7 +103,7 @@ export function PollsPanel({
               <button
                 type="button"
                 className="dt-link"
-                onClick={() => void load()}
+                onClick={() => void state.load()}
               >
                 Try again
               </button>
@@ -191,14 +127,9 @@ export function PollsPanel({
               key={poll.id}
               poll={poll}
               busy={busyId === poll.id}
-              onVote={(optionId) => vote(poll, optionId)}
-              onClose={() => void mutate(poll.id, () => api.close(poll.id))}
-              onDelete={() =>
-                void mutate(poll.id, async () => {
-                  await api.remove(poll.id);
-                  return null;
-                })
-              }
+              onVote={(optionId) => state.vote(poll, optionId)}
+              onClose={() => state.close(poll)}
+              onDelete={() => state.remove(poll)}
               onUseWinner={
                 onUseWinner ? (label) => onUseWinner(poll, label) : undefined
               }

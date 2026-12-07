@@ -138,7 +138,7 @@ h2 + p,
   padding: 40px;
   border-radius: calc(var(--radius) + 24px); /* rounder than the inputs */
   border: 0;
-  box-shadow: 0 12px 32px rgba(39, 50, 72, 0.16);
+  box-shadow: 0 12px 32px rgba(36, 51, 42, 0.16);
 }
 /* Allergy tiles on the profile and onboarding pages: an icon in a circle
    over the name. Hovering draws a "no" slash from top right to bottom left
@@ -181,7 +181,7 @@ h2 + p,
 }
 .food-tile-main[aria-pressed="true"] .food-icon {
   --tile-bg: var(--accent);
-  color: var(--bluewood);
+  color: var(--forest);
 }
 .food-slash,
 .food-slash-gap {
@@ -253,7 +253,7 @@ h2 + p,
   fill: currentColor;
 }
 .avoid-badge[aria-pressed="true"] .avoid-badge-mark {
-  stroke: var(--karry);
+  stroke: var(--cream);
 }
 @media (hover: hover) {
   .avoid-badge:hover:not(:disabled) {
@@ -302,7 +302,7 @@ h2 + p,
 .food-chip[data-on="true"] {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--bluewood);
+  color: var(--forest);
 }
 .food-chip[data-on="true"] .food-chip-main {
   padding-right: 2px;
@@ -317,7 +317,7 @@ h2 + p,
   height: 17px;
 }
 .food-chip .avoid-badge-shape {
-  fill: var(--karry);
+  fill: var(--cream);
 }
 .food-chip .avoid-badge[aria-pressed="true"] .avoid-badge-shape {
   fill: currentColor;
@@ -335,7 +335,7 @@ h2 + p,
   .food-chip:has(> button.food-chip-main:hover:not(:disabled)) {
     border-color: var(--accent);
     background: var(--accent);
-    color: var(--bluewood);
+    color: var(--forest);
   }
 }
 
@@ -544,7 +544,7 @@ legend {
   padding: 36px;
   border: 0;
   border-radius: calc(var(--radius) + 24px);
-  box-shadow: 0 12px 32px rgba(39, 50, 72, 0.12);
+  box-shadow: 0 12px 32px rgba(36, 51, 42, 0.12);
 }
 .form-head {
   display: flex;
@@ -735,7 +735,7 @@ fieldset.field {
   background: var(--accent-tint);
 }
 /* Every text box in these forms (category names included) gets the
-   softer tangerine ring; so do the dish and category windows below.
+   softer sage ring; so do the dish and category windows below.
    Boxes elsewhere keep the stronger orange ring from index.css. */
 :root .auth-form .field input:focus,
 :root .soft-form .field :is(input, textarea):focus {
@@ -934,7 +934,7 @@ fieldset.field {
 /* Events you host get a navy square with orange text; ones you joined
    keep the orange square with navy text. */
 .home-box.is-host .date-badge {
-  background: var(--bluewood);
+  background: var(--forest);
   color: var(--button); /* the same orange as the joined squares */
 }
 .date-badge span {
@@ -1273,142 +1273,77 @@ fieldset.field {
 .board-box {
   padding: 28px 24px;
   border-radius: calc(var(--radius-card) + 6px);
-  background: rgba(255, 245, 232, 0.55);
+  background: rgba(250, 246, 236, 0.55);
 }
 /* No outlines on the event page's boxes: the fill alone separates them.
    A dish that conflicts with someone's allergy keeps its red outline. */
-:root
-  :is(.board-box, .polls-drawer)
-  :is(.card, .dt-card, .dt-poll, .dt-polls-empty, .dt-poll-option),
+:root .board-box :is(.card, .dt-card, .dt-poll, .dt-poll-option),
 :root .board-box .dt-dish-card:not(.is-conflict) {
   border: 0;
 }
 /* Poll options drew a ring on hover; the deeper fill is enough. */
 @media (hover: hover) {
-  :root .polls-drawer .dt-poll-option:hover:not(:disabled) {
+  :root .board-box .dt-poll-option:hover:not(:disabled) {
     box-shadow: none;
   }
 }
-/* The menu is the page's one big box; polls open from its corner button. */
+/* The menu is the page's one big box. */
 .menu-box {
-  position: relative;
   width: min(640px, 100%);
   margin-inline: auto;
 }
-.poll-btn {
-  position: absolute;
-  top: 22px;
-  right: 22px;
+
+/* A dish's polls sit at the bottom of its card (social/DishPolls.tsx),
+   with no box of their own: the answers are cream rows on the orange
+   card. A closed category shows "1 poll" next to its name. */
+.dish-polls {
   display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
+  gap: 14px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(79, 107, 72, 0.18);
+}
+:root .board-box .dish-polls .dt-poll {
   padding: 0;
+  background: none;
+}
+:root .board-box .dish-polls .dt-poll-option {
+  background: var(--card);
+}
+:root .board-box .dish-polls .dt-poll-fill {
+  background: var(--accent-tint-strong);
+}
+:root .board-box .dish-polls .dt-poll-option[aria-pressed="true"] {
+  box-shadow: none;
+}
+:root .board-box .dish-polls .dt-poll-form {
+  margin: 0;
+  padding: 16px 18px;
   border: 0;
-  border-radius: 50%;
-  background: var(--accent-tint);
-  color: var(--ink);
-  cursor: pointer;
-  transition: background 0.15s;
+  background: var(--card);
 }
-.poll-btn:hover {
-  background: var(--accent-tint-strong);
+.dish-ask {
+  justify-self: start;
+  font-weight: 650;
 }
-/* How many polls are open: orange, so it isn't mistaken for the red
-   notification badge on the bell. */
-.poll-count {
-  position: absolute;
-  right: -3px;
-  bottom: -3px;
-  display: grid;
-  place-items: center;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
-  border: 2px solid var(--card);
+.acc-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.acc-polls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
   border-radius: 999px;
-  background: var(--button);
-  color: var(--on-button);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-}
-/* The hint above the button. Screen readers get the button's label. */
-/* Centered over the button, with a small arrow pointing down at it. */
-.poll-btn::before,
-.poll-btn::after {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 0.25s,
-    transform 0.25s;
-}
-.poll-btn::before {
-  content: "";
-  bottom: calc(100% + 3px);
-  left: 50%;
-  border: 6px solid transparent;
-  border-top-color: var(--ink);
-  border-bottom: 0;
-  transform: translate(-50%, 4px);
-}
-.poll-btn::after {
-  content: attr(data-tip);
-  bottom: calc(100% + 9px);
-  left: 50%;
-  z-index: 5;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: var(--ink);
-  color: var(--card);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  transform: translate(-50%, 4px);
-}
-/* Shown for 5 seconds starting 3 seconds after the page opens (see
-   PollButton in EventPage), and on hover for mouse users. */
-.poll-btn.show-tip::before,
-.poll-btn.show-tip::after {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-@media (hover: hover) {
-  .poll-btn:hover::before,
-  .poll-btn:hover::after {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-/* Phones: no room to the right of the button, so the hint ends at its
-   right edge instead (the arrow stays centered). */
-@media (max-width: 560px) {
-  .poll-btn::after {
-    left: auto;
-    right: 0;
-    transform: translateY(4px);
-  }
-  .poll-btn.show-tip::after {
-    transform: none;
-  }
-}
-/* Each poll is its own light-orange card in the polls window; the
-   answers inside stay cream so they read as rows on it. */
-:root .polls-drawer .dt-poll {
   background: var(--accent-tint);
-}
-/* Vote bars one step deeper, or they'd vanish into the card. */
-:root .polls-drawer .dt-poll-fill {
-  background: var(--accent-tint-strong);
-}
-/* The drawer already says "Polls", so the panel's own heading is hidden;
-   its "+ Start a poll" button stays. */
-.polls-drawer .dt-polls-head > div:first-child {
-  display: none;
-}
-.polls-drawer .dt-polls-head {
-  justify-content: flex-end;
+  color: #4f6b48;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
 }
 
 /* The "Dairy-free event" banner: as wide as the menu, not the page. */
@@ -1531,7 +1466,7 @@ fieldset.field {
   border-radius: calc(var(--radius) + 16px);
   background: var(--card);
   color: var(--ink);
-  box-shadow: 0 24px 60px rgba(27, 38, 50, 0.28);
+  box-shadow: 0 24px 60px rgba(28, 40, 32, 0.28);
   animation: drawer-pop 0.2s ease-out;
 }
 @keyframes drawer-pop {
@@ -1560,7 +1495,7 @@ fieldset.field {
   }
 }
 .drawer::backdrop {
-  background: rgba(27, 38, 50, 0.5);
+  background: rgba(28, 40, 32, 0.5);
 }
 .drawer-head {
   position: sticky;
@@ -1714,38 +1649,6 @@ fieldset.field {
   color: var(--ink);
 }
 
-/* The poll answer you voted for: no ring around it (the ✓ and the deeper
-   bar already say it's yours). */
-:root .polls-drawer .dt-poll-option[aria-pressed="true"] {
-  box-shadow: none;
-}
-/* "No polls yet…" gets as much room as the header above it, in a soft
-   box, so the window doesn't feel top-heavy. */
-:root .polls-drawer .dt-polls-empty {
-  margin: 8px 0;
-  padding: 36px 28px;
-  background: none;
-  color: #8f5420; /* warm orange-brown: orange, but still easy to read */
-  font-weight: 600;
-  line-height: 1.7;
-}
-.polls-drawer {
-  padding-bottom: 32px; /* even with the space above the content */
-}
-/* "+ Start a poll" gets bolder on hover. */
-:root .polls-drawer .dt-polls-head .dt-btn {
-  transition:
-    background 0.15s,
-    font-weight 0.15s;
-}
-:root .polls-drawer .dt-polls-head .dt-btn:hover:not(:disabled) {
-  font-weight: 800;
-}
-/* Without "+ Start a poll" the header row is empty: drop its space. */
-.polls-drawer .dt-polls-head:not(:has(button)) {
-  display: none;
-}
-
 /* Error on the invite page (e.g. a wrong code): styled like the
    "Peanut-free event" banner, dark red with peach text and a ! circle. */
 .centered-page .card > .error-text {
@@ -1810,11 +1713,11 @@ html {
 /* On the band, orange things would vanish: the main button goes navy and
    the nav bar's underline goes navy too. */
 .hero .btn.primary {
-  background: var(--bluewood);
-  color: var(--karry);
+  background: var(--forest);
+  color: var(--cream);
 }
 .hero .btn.primary:hover:not(:disabled) {
-  background: #3a4866;
+  background: #3a4d40;
 }
 :root:has(.hero, .create-event, .profile) .nav-bar {
   background: var(--ink);

@@ -2,6 +2,8 @@
 // "./social" elsewhere in the client.
 export { NotificationBell } from "./NotificationBell";
 export { PollsPanel } from "./PollsPanel";
+export { DishPolls, PollsNotice } from "./DishPolls";
+export { usePolls, type PollsState } from "./usePolls";
 export {
   notificationsApi,
   pollsApi,

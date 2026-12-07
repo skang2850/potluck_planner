@@ -11,10 +11,10 @@ import { useSubmit } from "../hooks/useSubmit";
 
 // One dot color per category row, from the palette, repeating.
 const CATEGORY_COLORS = [
-  "var(--crusta)",
-  "var(--tangerine)",
-  "var(--apple-blossom)",
-  "var(--bluewood)",
+  "var(--sage)",
+  "var(--honey)",
+  "var(--terracotta)",
+  "var(--forest)",
   "var(--green)",
 ];
 

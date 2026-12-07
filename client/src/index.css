@@ -1,45 +1,47 @@
 /* Colors and element defaults.
    Rules of thumb:
-   - --accent and --button (the oranges) are for fills and borders. Text on
-     them is always --on-button.
-   - --danger is only for conflicts, errors and deleting, so allergy warnings
-     stand out. */
+   - --accent and --button (the sage greens) are for fills and borders. Text
+     on them is always --on-button.
+   - --danger (terracotta) is only for conflicts, errors and deleting, so
+     allergy warnings stand out. */
 :root {
   /* The palette */
-  --karry: #ffebd2;
-  --tangerine: #ffa364;
-  --crusta: #fc7643;
-  --apple-blossom: #af4f41;
-  --bluewood: #273248;
+  --cream: #faf6ec;
+  --sage-light: #bccdab;
+  --sage: #9cb38b;
+  --terracotta: #af4f41;
+  --forest: #24332a;
+  --honey: #d4a95a; /* only for category dots, for variety */
 
   /* What each color is for. Styles use these, not the names above. */
-  --bg: #ffd5a6; /* page and nav bar */
-  --card: var(--karry);
-  --line: #f3c795;
-  --line-strong: #d79d63;
-  --line-hover: #b3743a; /* Google button border on hover */
-  --ink: var(--bluewood);
-  --muted: #4b5468;
-  --primary: var(--bluewood); /* links, selected items, focus */
-  --button: var(--crusta);
-  --button-hover: #ff8a5c;
-  --on-button: var(--bluewood);
-  --accent: var(--tangerine);
-  --accent-tint: #ffdcb4;
-  --accent-tint-strong: #ffc793; /* hovered light buttons */
-  --danger: var(--apple-blossom);
+  --bg: #dde5d0; /* page and nav bar */
+  --card: var(--cream);
+  --line: #c9d3ba;
+  --line-strong: #a3b28f;
+  --line-hover: #6f8160; /* Google button border on hover */
+  --ink: var(--forest);
+  --muted: #56634f;
+  --primary: var(--forest); /* links, selected items, focus */
+  --button: var(--sage);
+  --button-hover: #afc49e;
+  --on-button: var(--forest);
+  --accent: var(--sage-light);
+  --accent-tint: #e8eedd;
+  --accent-tint-strong: #d6e1c8; /* hovered light buttons */
+  --danger: var(--terracotta);
   --danger-ink: #8a372b;
-  --danger-tint: #f8d0c3;
-  --on-danger: var(--karry);
+  --danger-tint: #f4d5cb;
+  --on-danger: var(--cream);
   --amber-ink: #76480a;
   --radius: 16px; /* buttons, inputs, dishes */
   --radius-card: 26px; /* cards */
-  --band: var(--crusta); /* top of the login and sign-up pages */
-  --on-band: var(--bluewood);
+  --band: var(--sage); /* top of the login and sign-up pages */
+  --on-band: var(--forest);
   --hover-red: #cf2f1c; /* notification bell */
-  --green: #3f8a55;
-  --green-ink: #22643a;
-  --green-tint: #dcebcb;
+  /* "All good" states. Bluer than the sage so they still read as distinct. */
+  --green: #2f7a5a;
+  --green-ink: #1c5a40;
+  --green-tint: #d2e8dc;
 
   color-scheme: light;
   color: var(--ink);
@@ -180,7 +182,7 @@ textarea {
   background: var(--danger);
 }
 :root .dt-track::after {
-  background: var(--karry);
+  background: var(--cream);
 }
 
 /* Roomier than the originals. */
@@ -237,7 +239,7 @@ textarea {
 :root .dt-restrictions .dt-chip.tone-red:is([aria-pressed="true"], .is-on) {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--bluewood);
+  color: var(--forest);
 }
 
 /* Hovering previews the clicked look. Only for devices with a mouse: on
@@ -256,7 +258,7 @@ textarea {
   :root .dt-restrictions .dt-chip.tone-red:hover:not(:disabled) {
     border-color: var(--accent);
     background: var(--accent);
-    color: var(--bluewood);
+    color: var(--forest);
   }
   :root .dt-chip.tone-green:hover:not(:disabled) {
     border-color: var(--green);

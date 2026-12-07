@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import type { CategoryDetail, ClaimDetail } from "@potluck/shared";
 import {
@@ -20,8 +20,7 @@ import { InviteBox } from "../event/InviteBox";
 import { useLoad } from "../hooks/useLoad";
 import { useMe } from "../hooks/useMe";
 import { useSubmit } from "../hooks/useSubmit";
-import { PollsPanel, pollsApi } from "../social";
-import { Drawer } from "../components/Drawer";
+import { DishPolls, PollsNotice, usePolls, type PollDetail } from "../social";
 import { usePolling } from "../social/usePolling";
 import { formatWhen } from "../utils/dates";
 
@@ -37,7 +36,6 @@ type OpenDrawer =
   | { kind: "claim"; category: CategoryDetail; claim?: ClaimDetail }
   | { kind: "category"; category?: CategoryDetail }
   | { kind: "event" }
-  | { kind: "polls" }
   | null;
 
 function EventBoard({ eventId }: { eventId: number }) {
@@ -52,20 +50,14 @@ function EventBoard({ eventId }: { eventId: number }) {
       [eventId],
     ),
   );
-  // Only to count open polls for the badge on the polls button; the panel
-  // loads its own copy. A failure here just hides the badge.
-  const { data: polls, reload: reloadPolls } = useLoad(
-    useCallback(() => pollsApi.list(eventId), [eventId]),
-  );
-  usePolling(() => {
-    // pick up other people's changes
-    void reload();
-    void reloadPolls();
-  }, 30_000);
+  // Shown under each dish in the menu; refreshes itself.
+  const polls = usePolls(eventId);
+  usePolling(() => void reload(), 30_000); // pick up other people's changes
   const action = useSubmit();
   const [drawer, setDrawer] = useState<OpenDrawer>(null);
-  // A dish just claimed with "Let the group decide": its poll form is open.
-  const [pollFor, setPollFor] = useState<number>();
+  // The dish whose "Ask the group" form is open, e.g. one just claimed with
+  // "Let the group decide". Its category opens to show it.
+  const [askingFor, setAskingFor] = useState<number>();
 
   if (!data) {
     if (!error) return <p className="muted">Loading event…</p>;
@@ -87,8 +79,17 @@ function EventBoard({ eventId }: { eventId: number }) {
   const isHost = event.myRole === "host";
   const canManage = isHost && !cancelled;
 
-  const claims = event.categories.flatMap((c) => c.claims);
-  const openPolls = polls?.filter((p) => !p.closed).length ?? 0;
+  const openPollsIn = (category: CategoryDetail) =>
+    (polls.polls ?? []).filter(
+      (p) => !p.closed && category.claims.some((c) => c.id === p.claimId),
+    ).length;
+  const bringWinner = cancelled
+    ? undefined
+    : (poll: PollDetail, label: string) =>
+        void action.run(async () => {
+          await updateClaim(poll.claimId, { dishName: label });
+          await Promise.all([reload(), polls.load()]);
+        });
 
   const nameOf = (userId: number) =>
     event.members.find((m) => m.userId === userId)?.name ?? "Guest";
@@ -169,13 +170,10 @@ function EventBoard({ eventId }: { eventId: number }) {
       <ErrorText>{action.error ?? error}</ErrorText>
       {!me.restrictionsSetAt && <SurveyReminder />}
       <EventAvoidBanner avoid={dietary.avoid} />
+      <PollsNotice state={polls} />
 
       <section className="stack board-box menu-box">
         <h2>Menu</h2>
-        <PollButton
-          openPolls={openPolls}
-          onClick={() => setDrawer({ kind: "polls" })}
-        />
         {event.categories.length === 0 && (
           <p className="muted">No categories yet.</p>
         )}
@@ -187,6 +185,8 @@ function EventBoard({ eventId }: { eventId: number }) {
               nothingForMe={dietary.dietGaps.some(
                 (gap) => gap.categoryId === category.id,
               )}
+              openPolls={openPollsIn(category)}
+              forceOpen={category.claims.some((c) => c.id === askingFor)}
               onClaim={
                 cancelled
                   ? undefined
@@ -209,7 +209,16 @@ function EventBoard({ eventId }: { eventId: number }) {
                   canEdit={!cancelled && (isHost || claim.userId === me.id)}
                   onEdit={() => setDrawer({ kind: "claim", category, claim })}
                   onRemove={() => removeDish(claim)}
-                />
+                >
+                  <DishPolls
+                    claim={claim}
+                    state={polls}
+                    canStart={!cancelled && claim.userId === me.id}
+                    asking={askingFor === claim.id}
+                    onAsk={(open) => setAskingFor(open ? claim.id : undefined)}
+                    onUseWinner={bringWinner}
+                  />
+                </DishCard>
               ))}
             </CategoryColumn>
           ))}
@@ -225,38 +234,6 @@ function EventBoard({ eventId }: { eventId: number }) {
         )}
       </section>
 
-      {drawer?.kind === "polls" && (
-        <Drawer
-          title="Polls"
-          subtitle="Help each other decide what to bring."
-          onClose={() => {
-            setDrawer(null);
-            setPollFor(undefined);
-            void reloadPolls(); // new votes or polls change the badge
-          }}
-        >
-          <div className="drawer-body polls-drawer">
-            <PollsPanel
-              eventId={event.id}
-              myClaims={
-                cancelled ? [] : claims.filter((c) => c.userId === me.id)
-              }
-              startFor={cancelled ? undefined : pollFor}
-              onStartDone={() => setPollFor(undefined)}
-              onUseWinner={
-                cancelled
-                  ? undefined
-                  : (poll, label) =>
-                      void action.run(async () => {
-                        await updateClaim(poll.claimId, { dishName: label });
-                        await reload();
-                      })
-              }
-            />
-          </div>
-        </Drawer>
-      )}
-
       {drawer?.kind === "claim" && (
         <ClaimDrawer
           eventId={event.id}
@@ -268,10 +245,8 @@ function EventBoard({ eventId }: { eventId: number }) {
           onSaved={(saved, askGroup) => {
             setDrawer(null);
             void reload().then(() => {
-              // After the reload, so the new dish is in the poll form's list.
-              if (!askGroup) return;
-              setPollFor(saved.id);
-              setDrawer({ kind: "polls" });
+              // After the reload, so the new dish is on the menu to open.
+              if (askGroup) setAskingFor(saved.id);
             });
           }}
         />
@@ -293,44 +268,5 @@ function EventBoard({ eventId }: { eventId: number }) {
         />
       )}
     </div>
-  );
-}
-
-// Round button in the Menu box's corner that opens the polls. Its hint,
-// "Not sure what to bring?", pops up above it 3 seconds after the page
-// loads and stays 5 seconds; mouse users also see it on hover. The orange
-// number counts open polls.
-function PollButton({
-  openPolls,
-  onClick,
-}: {
-  openPolls: number;
-  onClick: () => void;
-}) {
-  const [showTip, setShowTip] = useState(false);
-  useEffect(() => {
-    const show = window.setTimeout(() => setShowTip(true), 3000);
-    const hide = window.setTimeout(() => setShowTip(false), 8000);
-    return () => {
-      window.clearTimeout(show);
-      window.clearTimeout(hide);
-    };
-  }, []);
-
-  return (
-    <button
-      type="button"
-      className={`poll-btn${showTip ? " show-tip" : ""}`}
-      aria-label={openPolls > 0 ? `Polls, ${openPolls} open` : "Polls"}
-      data-tip="Not sure what to bring? Ask the group"
-      onClick={onClick}
-    >
-      <MetaIcon name="poll" size={22} />
-      {openPolls > 0 && (
-        <span className="poll-count" aria-hidden="true">
-          {openPolls}
-        </span>
-      )}
-    </button>
   );
 }

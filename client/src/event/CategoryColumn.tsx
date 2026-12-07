@@ -1,44 +1,65 @@
 import { useId, useState, type ReactNode } from "react";
 import type { CategoryDetail } from "@potluck/shared";
 import { Button } from "../components/Button";
+import { MetaIcon } from "../components/MetaIcon";
 
 type Props = {
   category: CategoryDetail;
   nothingForMe: boolean; // it has dishes, but none the viewer can eat
+  openPolls: number; // open polls on this category's dishes
+  forceOpen?: boolean; // opens the row, e.g. to show a new poll form
   onClaim?: () => void; // left out when the event is cancelled
   onEdit?: () => void; // hosts only
-  children: ReactNode; // the dish cards
+  children: ReactNode; // the dish cards, each with its polls
 };
 
 // One category of the menu as a row that opens like an accordion: the name,
-// "1 of 2" and a progress bar; clicking it (or its ⌄) shows the dishes and
-// the + to claim one.
+// how many polls are open, "1 of 2" and a progress bar; clicking it (or its
+// ⌄) shows the dishes with their polls and the + to claim one.
 export function CategoryColumn({
   category,
   nothingForMe,
+  openPolls,
+  forceOpen = false,
   onClaim,
   onEdit,
   children,
 }: Props) {
   const { name, filledCount, targetCount } = category;
   const open = targetCount - filledCount;
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(forceOpen);
+  // Opens in the same render that forceOpen turns on, so a form inside can
+  // take focus; it then stays open after the form closes.
+  const [wasForced, setWasForced] = useState(forceOpen);
+  if (forceOpen !== wasForced) {
+    setWasForced(forceOpen);
+    if (forceOpen) setExpanded(true);
+  }
+  const isOpen = expanded;
   const bodyId = useId();
 
   return (
     <section
-      className={`card column acc${expanded ? " is-open" : ""}`}
+      className={`card column acc${isOpen ? " is-open" : ""}`}
       aria-label={name}
     >
       <div className="acc-head">
         <button
           type="button"
           className="acc-toggle"
-          aria-expanded={expanded}
+          aria-expanded={isOpen}
           aria-controls={bodyId}
-          onClick={() => setExpanded((x) => !x)}
+          onClick={() => setExpanded(!isOpen)}
         >
-          <h3 className="acc-title">{name}</h3>
+          <span className="acc-name">
+            <h3 className="acc-title">{name}</h3>
+            {openPolls > 0 && (
+              <span className="acc-polls">
+                <MetaIcon name="poll" size={14} />
+                {openPolls === 1 ? "1 poll" : `${openPolls} polls`}
+              </span>
+            )}
+          </span>
           {/* "1 of 2" sits on top of its progress bar. */}
           <span className="acc-progress">
             <span className="muted">
@@ -92,7 +113,7 @@ export function CategoryColumn({
       </div>
 
       {/* Stays in the page so it can slide open; inert while closed. */}
-      <div className="acc-body" id={bodyId} inert={!expanded}>
+      <div className="acc-body" id={bodyId} inert={!isOpen}>
         <div className="acc-inner">
           {nothingForMe && (
             <p className="heads-up">Nothing here fits your diet yet.</p>
