@@ -1,12 +1,15 @@
-import type { ClaimDetail, DishConflict } from "@potluck/shared";
+import type { ClaimDetail, DishConflict, DishReach } from "@potluck/shared";
 import { Button } from "../components/Button";
 import { DishDietaryTags, dishCardClass } from "../dietary";
+import { UNDECIDED } from "./ClaimDrawer";
+import { DishReachLine } from "./DishReachLine";
 
 type Props = {
   claim: ClaimDetail;
   ownerName: string;
   isMine: boolean;
   conflicts: DishConflict[];
+  reach?: DishReach; // only sent to the dish's owner and hosts
   canEdit: boolean; // the dish's owner or a host
   onEdit: () => void;
   onRemove: () => void;
@@ -17,6 +20,7 @@ export function DishCard({
   ownerName,
   isMine,
   conflicts,
+  reach,
   canEdit,
   onEdit,
   onRemove,
@@ -30,8 +34,7 @@ export function DishCard({
       {claim.notes && <p className="dish-notes">{claim.notes}</p>}
       {claim.ingredients.length > 0 && (
         <p className="dish-notes muted">
-          Ingredients:
-          {claim.ingredients.join(", ")}
+          {`Ingredients: ${claim.ingredients.join(", ")}`}
         </p>
       )}
       <DishDietaryTags
@@ -39,6 +42,8 @@ export function DishCard({
         containsCustom={claim.containsCustom}
         conflicts={conflicts}
       />
+      {/* An undecided dish has nothing to count yet. */}
+      {reach && claim.dishName !== UNDECIDED && <DishReachLine reach={reach} />}
       {canEdit && (
         <div className="row dish-actions">
           <Button

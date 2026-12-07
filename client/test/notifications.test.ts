@@ -44,7 +44,9 @@ describe("timeAgo", () => {
     expect(timeAgo(ago(5), NOW)).toBe("5m");
     expect(timeAgo(ago(150), NOW)).toBe("2h");
     expect(timeAgo(ago(3 * 24 * 60), NOW)).toBe("3d");
-    expect(timeAgo("2026-11-03T18:00:00Z", NOW)).toBe("Nov 3");
+    // Built from local time so it's Nov 3 in whatever time zone runs the test.
+    const nov3 = new Date(2026, 10, 3, 12).toISOString();
+    expect(timeAgo(nov3, NOW)).toBe("Nov 3");
   });
 
   it("treats a slightly future clock as now", () => {

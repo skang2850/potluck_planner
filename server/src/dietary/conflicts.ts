@@ -11,10 +11,12 @@
 //     Nobody else is told, and the owner isn't asked to change the dish.
 //   - Anonymous: results say WHAT conflicts, never WHO has the restriction.
 
-import type {
-  DishConflict,
-  FoodTag,
-  RestrictionSeverity,
+import {
+  REACH_WARNING_SHARE,
+  type DishConflict,
+  type DishReach,
+  type FoodTag,
+  type RestrictionSeverity,
 } from "@potluck/shared";
 
 export type RestrictionItem = {
@@ -69,9 +71,12 @@ export function toMemberRestrictions(
   };
 }
 
+// Only what a dish contains; enough for reach and safety checks.
+export type DishContents = Pick<Dish, "contains" | "containsCustom">;
+
 // Custom labels can't equal a FoodTag name (the PUT body rejects that), so
 // tags and custom labels share one namespace without colliding.
-function dishItems(dish: Dish): Set<string> {
+function dishItems(dish: DishContents): Set<string> {
   return new Set<string>([
     ...dish.contains,
     ...dish.containsCustom.map(normalizeLabel),
@@ -151,9 +156,51 @@ export function avoidListForViewer(
 }
 
 // Whether a member can eat a dish at all (any severity).
-export function isSafeFor(dish: Dish, member: MemberRestrictions): boolean {
+export function isSafeFor(
+  dish: DishContents,
+  member: MemberRestrictions,
+): boolean {
   const items = dishItems(dish);
   return !member.items.some((r) => items.has(r.item));
+}
+
+// How many members (the dish's owner included) can eat the dish, and why the
+// rest can't. Either severity counts: an only_me restriction still means
+// that person won't eat it.
+export function dishReach(
+  dish: DishContents,
+  members: MemberRestrictions[],
+): DishReach {
+  const items = dishItems(dish);
+  const reasons = new Map<string, DishReach["reasons"][number]>();
+  let canEat = 0;
+  for (const member of members) {
+    // Count each item once per person, even if listed twice.
+    const hits = new Map<string, RestrictionItem>();
+    for (const r of member.items) {
+      if (items.has(r.item)) hits.set(key(r.kind, r.item), r);
+    }
+    if (hits.size === 0) canEat++;
+    for (const [k, r] of hits) {
+      const entry = reasons.get(k) ?? { kind: r.kind, item: r.item, count: 0 };
+      entry.count++;
+      reasons.set(k, entry);
+    }
+  }
+  return {
+    canEat,
+    total: members.length,
+    reasons: [...reasons.values()].sort(
+      (a, b) => b.count - a.count || a.item.localeCompare(b.item),
+    ),
+  };
+}
+
+export function leavesManyOut(reach: DishReach): boolean {
+  return (
+    reach.total > 0 &&
+    (reach.total - reach.canEat) / reach.total >= REACH_WARNING_SHARE
+  );
 }
 
 // Categories still short of their target.

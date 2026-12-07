@@ -28,11 +28,18 @@ router.patch("/:claimId", ...ownerOrHostOfActiveEvent, async (req, res) => {
       .status(400)
       .json({ error: "Invalid claim", issues: parsed.error.issues });
   }
+  const claimId = Number(req.params.claimId);
+  // What the dish contained before, so the reach warning only fires when
+  // this edit is what pushed it over the line.
+  const before = await prisma.claim.findUniqueOrThrow({
+    where: { id: claimId },
+    select: { contains: true, containsCustom: true },
+  });
   const claim = await prisma.claim.update({
-    where: { id: Number(req.params.claimId) },
+    where: { id: claimId },
     data: parsed.data,
   });
-  await onDishSaved(claim.id);
+  await onDishSaved(claim.id, before);
   res.json(toClaimDetail(claim));
 });
 

@@ -91,9 +91,34 @@ export type DishConflict = {
 
 // GET /api/events/:eventId/dietary-summary. Computed per viewer, and anonymous:
 // it names foods, never the people who avoid them.
+// How many of the event's members (the dish's owner included) can eat a dish.
+// Counts restrictions of either severity. `reasons` counts people per item in
+// the dish (one person can appear under several items). Foods only, never names.
+// The owner is warned once their dish leaves out at least this share of the
+// event; the dish card highlights the count past the same line.
+export const REACH_WARNING_SHARE = 0.25;
+
+export type DishReach = {
+  canEat: number;
+  total: number;
+  reasons: { kind: "tag" | "custom"; item: string; count: number }[];
+};
+
+// POST /api/events/:eventId/dish-reach: the reach a draft dish would have,
+// for the live count in the claim form.
+export const DishReachBody = z.object({
+  contains: z.array(FoodTag).max(20).default([]),
+  containsCustom: z
+    .array(z.string().trim().toLowerCase().max(50))
+    .max(30)
+    .default([]),
+});
+export type DishReachInput = z.input<typeof DishReachBody>;
+
 export type DietarySummary = {
   // One entry per claim in the event, sorted by claimId. Empty conflicts = fine for me.
-  dishes: { claimId: number; conflicts: DishConflict[] }[];
+  // `reach` is only included for the dish's owner and for hosts.
+  dishes: { claimId: number; conflicts: DishConflict[]; reach?: DishReach }[];
   // Categories still short of their target.
   slotGaps: { categoryId: number; name: string; open: number }[];
   // Categories that have dishes, but none I can eat.

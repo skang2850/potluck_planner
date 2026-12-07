@@ -2,8 +2,9 @@
 // used in every event they join. Loads with GET /api/me/restrictions and saves
 // the whole list with PUT.
 //
-// After joining (onboarding):
-//   <RestrictionsPage saveLabel="Save and continue" onSaved={goToBoard} onSkip={goToBoard} />
+// After signing up or joining (onboarding):
+//   <RestrictionsPage saveLabel="Save and continue" emptySaveLabel="No restrictions, continue"
+//     onSaved={next} onSkip={next} />
 // On the Profile page:
 //   <RestrictionsPage title="Allergies and diets" />
 //
@@ -51,7 +52,10 @@ type Props = {
   api?: RestrictionsApi;
   title?: string;
   saveLabel?: string;
-  // Called after a successful save, or on Save with nothing changed.
+  // Button text while the list is empty, so "I have none" is an obvious answer.
+  emptySaveLabel?: string;
+  // Called after a successful save. With onSaved given, Save works even with
+  // nothing changed: every save marks the survey as filled in on the server.
   onSaved?: (saved: Restrictions) => void;
   // Shows "Skip for now" when given.
   onSkip?: () => void;
@@ -76,6 +80,7 @@ export function RestrictionsPage({
   api = restrictionsApi,
   title = "Any allergies or diets?",
   saveLabel = "Save",
+  emptySaveLabel,
   onSaved,
   onSkip,
 }: Props) {
@@ -198,10 +203,6 @@ export function RestrictionsPage({
   }
 
   async function onSave() {
-    if (!dirty) {
-      onSaved?.(saved);
-      return;
-    }
     const parsed = PutRestrictionsBody.safeParse(draft);
     if (!parsed.success) {
       setNotice({
@@ -428,7 +429,13 @@ export function RestrictionsPage({
           disabled={saving || (!dirty && !onSaved)}
           onClick={onSave}
         >
-          {saving ? "Saving…" : saveLabel}
+          {saving
+            ? "Saving…"
+            : emptySaveLabel &&
+                draft.tags.length === 0 &&
+                draft.custom.length === 0
+              ? emptySaveLabel
+              : saveLabel}
         </button>
       </div>
     </section>

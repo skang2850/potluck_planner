@@ -8,6 +8,7 @@ import { HomePage } from "./pages/HomePage";
 import { InvitePage } from "./pages/InvitePage";
 import { LoginPage } from "./pages/LoginPage";
 import { ProfilePage } from "./pages/ProfilePage";
+import { SetupPage } from "./pages/SetupPage";
 import { SignupPage } from "./pages/SignupPage";
 import { WelcomePage } from "./pages/WelcomePage";
 
@@ -27,6 +28,7 @@ function App() {
           <Route path="/events/:eventId" element={<EventPage />} />
           <Route path="/events/:eventId/welcome" element={<WelcomePage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/setup" element={<SetupPage />} />
         </Route>
       </Route>
 

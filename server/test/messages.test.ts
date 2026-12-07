@@ -4,6 +4,7 @@ import {
   itemName,
   joinList,
   newWholeEventItems,
+  reachMessage,
 } from "../src/dietary/messages.js";
 import type { MyRestrictions } from "@potluck/shared";
 
@@ -43,6 +44,24 @@ describe("conflictMessage", () => {
       ]),
     ).toContain(
       'avoid peanuts and tree nuts. Your dish "Pad thai" contains them.',
+    );
+  });
+});
+
+describe("reachMessage", () => {
+  it("names the foods and counts, never people", () => {
+    expect(
+      reachMessage("Friendsgiving", "Mac and cheese", {
+        canEat: 5,
+        total: 8,
+        reasons: [
+          { kind: "tag", item: "dairy", count: 2 },
+          { kind: "tag", item: "tree_nuts", count: 1 },
+        ],
+      }),
+    ).toBe(
+      '3 of 8 people at Friendsgiving can\'t eat your dish "Mac and cheese" ' +
+        "(it has dairy and tree nuts). Consider a swap, or bring a labeled alternative too.",
     );
   });
 });

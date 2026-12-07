@@ -1,7 +1,7 @@
 // Pure helpers for dietary notifications: which items are new, and the text
 // sent to a dish owner. Anonymous: messages name foods, never people.
 
-import type { MyRestrictions } from "@potluck/shared";
+import type { DishReach, MyRestrictions } from "@potluck/shared";
 import type { RestrictionItem } from "./conflicts.js";
 
 // "tree_nuts" → "tree nuts". Custom labels are already plain text.
@@ -28,6 +28,21 @@ export function conflictMessage(
   return (
     `A guest at ${eventName} asked the whole event to avoid ${names}. ` +
     `Your dish "${dishName}" contains ${pronoun}. Please consider bringing something else.`
+  );
+}
+
+// The notification a dish owner gets when their dish first leaves out at
+// least REACH_WARNING_SHARE of the event. Names foods, never people.
+export function reachMessage(
+  eventName: string,
+  dishName: string,
+  reach: DishReach,
+): string {
+  const cant = reach.total - reach.canEat;
+  const names = joinList(reach.reasons.map(itemName));
+  return (
+    `${cant} of ${reach.total} people at ${eventName} can't eat your dish ` +
+    `"${dishName}" (it has ${names}). Consider a swap, or bring a labeled alternative too.`
   );
 }
 

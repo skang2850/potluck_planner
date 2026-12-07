@@ -3,8 +3,10 @@ import {
   avoidListForViewer,
   dietGapsForViewer,
   dishConflictsForViewer,
+  dishReach,
   eventWideConflicts,
   isSafeFor,
+  leavesManyOut,
   normalizeLabel,
   slotGaps,
   toMemberRestrictions,
@@ -235,5 +237,65 @@ describe("dietGapsForViewer", () => {
 describe("normalizeLabel", () => {
   it("trims and lowercases", () => {
     expect(normalizeLabel("  Cilantro ")).toBe("cilantro");
+  });
+});
+
+describe("dishReach", () => {
+  const dave = toMemberRestrictions(
+    DAN,
+    [{ tag: "dairy", severity: "only_me" }],
+    [{ label: "Mushrooms", severity: "only_me" }],
+  );
+  const members = [alice, bob, carol, dave];
+
+  it("counts everyone, owner included, and either severity", () => {
+    const reach = dishReach(
+      { contains: ["peanuts", "dairy"], containsCustom: [] },
+      members,
+    );
+    expect(reach).toEqual({
+      canEat: 2, // Alice and Carol
+      total: 4,
+      reasons: [
+        { kind: "tag", item: "dairy", count: 1 },
+        { kind: "tag", item: "peanuts", count: 1 },
+      ],
+    });
+  });
+
+  it("matches custom labels case-insensitively", () => {
+    const reach = dishReach(
+      { contains: [], containsCustom: ["mushrooms"] },
+      members,
+    );
+    expect(reach.canEat).toBe(3);
+    expect(reach.reasons).toEqual([
+      { kind: "custom", item: "mushrooms", count: 1 },
+    ]);
+  });
+
+  it("counts a guest once even when several items hit", () => {
+    const reach = dishReach(
+      { contains: ["dairy"], containsCustom: ["mushrooms"] },
+      members,
+    );
+    expect(reach.canEat).toBe(3);
+    expect(reach.total).toBe(4);
+  });
+});
+
+describe("leavesManyOut", () => {
+  const reach = (canEat: number, total: number) => ({
+    canEat,
+    total,
+    reasons: [],
+  });
+  it("is true at 25% or more of guests", () => {
+    expect(leavesManyOut(reach(3, 4))).toBe(true); // exactly 25%
+    expect(leavesManyOut(reach(2, 3))).toBe(true); // 1 of 3
+    expect(leavesManyOut(reach(7, 8))).toBe(false); // 12.5%
+  });
+  it("is false with nobody to count", () => {
+    expect(leavesManyOut(reach(0, 0))).toBe(false);
   });
 });

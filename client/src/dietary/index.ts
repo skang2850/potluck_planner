@@ -5,6 +5,7 @@ export { ContainsPicker } from "./ContainsPicker";
 export { DishDietaryTags } from "./DishDietaryTags";
 export { DishConflictWarning } from "./DishConflictWarning";
 export { EventAvoidBanner } from "./EventAvoidBanner";
+export { SurveyReminder } from "./SurveyReminder";
 export {
   EMPTY_CONTAINS,
   dishCardClass,

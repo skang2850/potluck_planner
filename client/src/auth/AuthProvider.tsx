@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
+  getAdditionalUserInfo,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -15,6 +16,7 @@ import { AuthContext, type AuthContextValue } from "./context";
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [newAccount, setNewAccount] = useState(false);
 
   // Firebase remembers the login across page reloads; this fires once with the
   // restored user (or null), then again whenever the user logs in or out.
@@ -42,13 +44,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Force a fresh token so it carries the new name. The server creates the
         // users row on the first API call and takes `name` from the token.
         await user.getIdToken(true);
+        setNewAccount(true);
       },
       signInWithGoogle: async () => {
-        await signInWithPopup(auth, new GoogleAuthProvider());
+        const result = await signInWithPopup(auth, new GoogleAuthProvider());
+        if (getAdditionalUserInfo(result)?.isNewUser) setNewAccount(true);
       },
       signOut: () => firebaseSignOut(auth),
+      newAccount,
+      clearNewAccount: () => setNewAccount(false),
     }),
-    [firebaseUser, loading],
+    [firebaseUser, loading, newAccount],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

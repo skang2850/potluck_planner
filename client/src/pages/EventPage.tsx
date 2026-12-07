@@ -10,7 +10,7 @@ import {
 } from "../api";
 import { ErrorText } from "../components/ErrorText";
 import { MetaIcon } from "../components/MetaIcon";
-import { EventAvoidBanner } from "../dietary";
+import { EventAvoidBanner, SurveyReminder } from "../dietary";
 import { CategoryColumn } from "../event/CategoryColumn";
 import { CategoryDrawer } from "../event/CategoryDrawer";
 import { ClaimDrawer } from "../event/ClaimDrawer";
@@ -92,8 +92,9 @@ function EventBoard({ eventId }: { eventId: number }) {
 
   const nameOf = (userId: number) =>
     event.members.find((m) => m.userId === userId)?.name ?? "Guest";
-  const conflictsOf = (claimId: number) =>
-    dietary.dishes.find((d) => d.claimId === claimId)?.conflicts ?? [];
+  const dietaryOf = (claimId: number) =>
+    dietary.dishes.find((d) => d.claimId === claimId);
+  const conflictsOf = (claimId: number) => dietaryOf(claimId)?.conflicts ?? [];
 
   const closeDrawer = () => setDrawer(null);
   const handleSaved = () => {
@@ -166,6 +167,7 @@ function EventBoard({ eventId }: { eventId: number }) {
       {cancelled && <ErrorText>This event was cancelled.</ErrorText>}
       <ErrorText>{notice ?? null}</ErrorText>
       <ErrorText>{action.error ?? error}</ErrorText>
+      {!me.restrictionsSetAt && <SurveyReminder />}
       <EventAvoidBanner avoid={dietary.avoid} />
 
       <section className="stack board-box menu-box">
@@ -203,6 +205,7 @@ function EventBoard({ eventId }: { eventId: number }) {
                   ownerName={nameOf(claim.userId)}
                   isMine={claim.userId === me.id}
                   conflicts={conflictsOf(claim.id)}
+                  reach={dietaryOf(claim.id)?.reach}
                   canEdit={!cancelled && (isHost || claim.userId === me.id)}
                   onEdit={() => setDrawer({ kind: "claim", category, claim })}
                   onRemove={() => removeDish(claim)}
@@ -256,6 +259,7 @@ function EventBoard({ eventId }: { eventId: number }) {
 
       {drawer?.kind === "claim" && (
         <ClaimDrawer
+          eventId={event.id}
           category={drawer.category}
           claim={drawer.claim}
           avoid={dietary.avoid}

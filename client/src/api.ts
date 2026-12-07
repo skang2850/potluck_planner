@@ -5,6 +5,8 @@ import type {
   CreateClaimInput,
   CreateEventInput,
   DietarySummary,
+  DishReach,
+  DishReachInput,
   EventDetail,
   EventSummary,
   InvitePreview,
@@ -35,6 +37,8 @@ export const cancelEvent = (eventId: number) =>
   request<null>(`/api/events/${eventId}`, { method: "DELETE" });
 export const getDietarySummary = (eventId: number) =>
   request<DietarySummary>(`/api/events/${eventId}/dietary-summary`);
+export const getDishReach = (eventId: number, body: DishReachInput) =>
+  request<DishReach>(`/api/events/${eventId}/dish-reach`, json("POST", body));
 
 // Invites
 const invitePath = (code: string) => `/api/invites/${encodeURIComponent(code)}`;

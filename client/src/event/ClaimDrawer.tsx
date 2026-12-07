@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type {
   CategoryDetail,
   ClaimDetail,
   DishConflict,
+  DishReach,
 } from "@potluck/shared";
-import { createClaim, updateClaim } from "../api";
+import { createClaim, getDishReach, updateClaim } from "../api";
 import { Button } from "../components/Button";
 import { Drawer } from "../components/Drawer";
 import { ErrorText } from "../components/ErrorText";
@@ -18,8 +19,10 @@ import {
   type ContainsValue,
 } from "../dietary";
 import { useSubmit } from "../hooks/useSubmit";
+import { DishReachLine } from "./DishReachLine";
 
 type Props = {
+  eventId: number;
   category: CategoryDetail;
   claim?: ClaimDetail; // leave out to claim a new dish
   avoid: DishConflict[]; // from the dietary summary; names foods, never people
@@ -48,6 +51,7 @@ function parseIngredients(text: string): string[] {
 export const UNDECIDED = "Undecided";
 
 export function ClaimDrawer({
+  eventId,
   category,
   claim,
   avoid,
@@ -70,6 +74,24 @@ export function ClaimDrawer({
       ? { contains: claim.contains, containsCustom: claim.containsCustom }
       : EMPTY_CONTAINS,
   );
+
+  // Live "N of M guests can eat this" while ticking Contains. Asked of the
+  // server (it knows everyone's restrictions; the browser doesn't), after a
+  // short pause so quick clicks send one request.
+  const [reach, setReach] = useState<DishReach | null>(null);
+  useEffect(() => {
+    if (askGroup) return;
+    let stale = false;
+    const timer = setTimeout(() => {
+      getDishReach(eventId, contains)
+        .then((r) => !stale && setReach(r))
+        .catch(() => !stale && setReach(null)); // just a hint; skip on error
+    }, 250);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [eventId, contains, askGroup]);
 
   // Foods the whole event avoids block saving, as in the Figma. To only warn,
   // drop `blocked` from the submit button.
@@ -132,6 +154,7 @@ export function ClaimDrawer({
               customTags={customTags}
             />
             <DishConflictWarning value={contains} avoid={avoid} />
+            {reach && <DishReachLine reach={reach} />}
             <Field
               label="Ingredients (optional)"
               value={ingredients}

@@ -53,6 +53,9 @@ model User {
   firebaseUid String @unique @map("firebase_uid")
   email       String
   name        String
+  // When they last saved their allergy survey (even an empty list = "none").
+  // NULL = never filled in, so the app keeps reminding them.
+  restrictionsSetAt DateTime? @map("restrictions_set_at") @db.Timestamptz(6)
 
   restrictions  UserRestriction[]
   customRestrictions UserCustomRestriction[]

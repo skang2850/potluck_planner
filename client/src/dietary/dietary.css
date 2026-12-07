@@ -413,3 +413,13 @@
     max-width: none;
   }
 }
+
+/* "You haven't filled in the survey" reminder on the event page. */
+.dt-alert.amber {
+  background: color-mix(in srgb, var(--dt-amber) 14%, transparent);
+  color: var(--dt-amber-ink);
+}
+.dt-alert.amber a {
+  color: inherit;
+  font-weight: 700;
+}

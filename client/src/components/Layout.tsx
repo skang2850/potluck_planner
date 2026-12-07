@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { getMe } from "../api";
 import { useAuth } from "../auth/context";
 import { useLoad } from "../hooks/useLoad";
+import type { MeContext } from "../hooks/useMe";
 import { NotificationBell } from "../social";
 import { Button } from "./Button";
 import { ErrorText } from "./ErrorText";
@@ -11,12 +12,22 @@ import { Logo } from "./Logo";
 // Top bar around every signed-in page. Loads the database user once and hands
 // it to the page; read it there with useMe().
 export function Layout() {
-  const { signOut } = useAuth();
+  const { signOut, newAccount, clearNewAccount } = useAuth();
   const navigate = useNavigate();
   const { data: me, error, reload } = useLoad(getMe);
   const navRef = useRef<HTMLElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+
+  // Just signed up: open the allergy survey first, then carry on to wherever
+  // they were headed. Waits for `me` so the account row exists. Lives here,
+  // not on the sign-up page, because Google sign-in redirects on its own.
+  useEffect(() => {
+    if (!newAccount || !me) return;
+    clearNewAccount();
+    if (pathname === "/setup") return;
+    navigate("/setup", { replace: true, state: { from: pathname + search } });
+  }, [newAccount, me, clearNewAccount, navigate, pathname, search]);
 
   // One orange bar under the nav that slides to the current page's link.
   // Moved with styles directly (no state), measured after each page change
@@ -96,7 +107,7 @@ export function Layout() {
         </div>
       </header>
       <main className="page">
-        <Outlet context={me} />
+        <Outlet context={{ me, reloadMe: reload } satisfies MeContext} />
       </main>
     </>
   );

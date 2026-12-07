@@ -29,7 +29,8 @@ router.get("/", async (req, res) => {
   res.json(await loadRestrictions(currentUser(req).id));
 });
 
-// Replace my whole list, then re-check my events for new conflicts.
+// Replace my whole list, mark the survey as filled in, then re-check my
+// events for new conflicts.
 router.put("/", async (req, res) => {
   const user = currentUser(req);
   const parsed = PutRestrictionsBody.safeParse(req.body);
@@ -49,6 +50,11 @@ router.put("/", async (req, res) => {
     }),
     prisma.userCustomRestriction.createMany({
       data: custom.map((c) => ({ userId: user.id, ...c })),
+    }),
+    // Any save counts as filling in the survey, even an empty list ("none").
+    prisma.user.update({
+      where: { id: user.id },
+      data: { restrictionsSetAt: new Date() },
     }),
   ]);
 

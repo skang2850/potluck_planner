@@ -7,6 +7,10 @@ export type AuthContextValue = {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (name: string, email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>; // also creates the account the first time
+  // True right after an account is created (email sign-up, or a first Google
+  // sign-in). <Layout> sees it, clears it, and opens the allergy survey.
+  newAccount: boolean;
+  clearNewAccount: () => void;
   signOut: () => Promise<void>;
 };
 

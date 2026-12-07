@@ -6,4 +6,6 @@ export type User = {
   firebaseUid: string;
   email: string;
   name: string;
+  // When they last saved the allergy survey; null = never (show a reminder).
+  restrictionsSetAt: string | null;
 };
