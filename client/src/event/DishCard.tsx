@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { ClaimDetail, DishConflict, DishReach } from "@potluck/shared";
 import { Button } from "../components/Button";
 import { DishDietaryTags, dishCardClass } from "../dietary";
-import { UNDECIDED } from "./ClaimDrawer";
+import { isUndecided } from "./pollDish";
 import { DishReachLine } from "./DishReachLine";
 
 type Props = {
@@ -46,7 +46,9 @@ export function DishCard({
         conflicts={conflicts}
       />
       {/* An undecided dish has nothing to count yet. */}
-      {reach && claim.dishName !== UNDECIDED && <DishReachLine reach={reach} />}
+      {reach && !isUndecided(claim.dishName, ownerName) && (
+        <DishReachLine reach={reach} />
+      )}
       {canEdit && (
         <div className="row dish-actions">
           <Button

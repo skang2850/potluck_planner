@@ -18,8 +18,10 @@ import {
   hasEventConflict,
   type ContainsValue,
 } from "../dietary";
+import { useMe } from "../hooks/useMe";
 import { useSubmit } from "../hooks/useSubmit";
 import { DishReachLine } from "./DishReachLine";
+import { pollDishName } from "./pollDish";
 
 type Props = {
   eventId: number;
@@ -47,9 +49,6 @@ function parseIngredients(text: string): string[] {
   return out.slice(0, 50);
 }
 
-// The name a dish gets until its poll picks the real one.
-export const UNDECIDED = "Undecided";
-
 export function ClaimDrawer({
   eventId,
   category,
@@ -59,6 +58,7 @@ export function ClaimDrawer({
   onClose,
   onSaved,
 }: Props) {
+  const me = useMe();
   const { busy, error, run } = useSubmit();
   const [dishName, setDishName] = useState(claim?.dishName ?? "");
   const [notes, setNotes] = useState(claim?.notes ?? "");
@@ -102,7 +102,7 @@ export function ClaimDrawer({
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const body = {
-      dishName: askGroup ? UNDECIDED : dishName.trim(),
+      dishName: askGroup ? pollDishName(me.name) : dishName.trim(),
       notes: notes.trim() || null,
       ...(askGroup ? EMPTY_CONTAINS : contains),
       ingredients: askGroup ? [] : parseIngredients(ingredients),
