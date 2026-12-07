@@ -23,11 +23,26 @@ type Props = {
   category: CategoryDetail;
   claim?: ClaimDetail; // leave out to claim a new dish
   avoid: DishConflict[]; // from the dietary summary; names foods, never people
+  customTags: string[]; // guests' custom restriction labels, from the dietary summary
   onClose: () => void;
   // askGroup: the guest picked "Let the group decide", so the page should
   // open a poll for the new dish next.
   onSaved: (saved: ClaimDetail, askGroup: boolean) => void;
 };
+
+// "potatoes, Garlic ,, garlic" → ["potatoes", "Garlic"]: trimmed, blanks
+// and repeats (ignoring case) dropped, capped to what the server accepts.
+function parseIngredients(text: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of text.split(",")) {
+    const item = raw.trim().slice(0, 100);
+    if (item === "" || seen.has(item.toLowerCase())) continue;
+    seen.add(item.toLowerCase());
+    out.push(item);
+  }
+  return out.slice(0, 50);
+}
 
 // The name a dish gets until its poll picks the real one.
 export const UNDECIDED = "Undecided";
@@ -36,12 +51,18 @@ export function ClaimDrawer({
   category,
   claim,
   avoid,
+  customTags,
   onClose,
   onSaved,
 }: Props) {
   const { busy, error, run } = useSubmit();
   const [dishName, setDishName] = useState(claim?.dishName ?? "");
   const [notes, setNotes] = useState(claim?.notes ?? "");
+  // Typed as one comma-separated line; saved as a list. For reading only:
+  // never checked against restrictions (that's what Contains is for).
+  const [ingredients, setIngredients] = useState(
+    claim?.ingredients.join(", ") ?? "",
+  );
   // Only when claiming: save the spot now and let a poll choose the dish.
   const [askGroup, setAskGroup] = useState(false);
   const [contains, setContains] = useState<ContainsValue>(
@@ -62,6 +83,7 @@ export function ClaimDrawer({
       dishName: askGroup ? UNDECIDED : dishName.trim(),
       notes: notes.trim() || null,
       ...(askGroup ? EMPTY_CONTAINS : contains),
+      ingredients: askGroup ? [] : parseIngredients(ingredients),
     };
     void run(async () => {
       const saved = claim
@@ -104,8 +126,19 @@ export function ClaimDrawer({
               required
               pattern=".*\S.*"
             />
-            <ContainsPicker value={contains} onChange={setContains} />
+            <ContainsPicker
+              value={contains}
+              onChange={setContains}
+              customTags={customTags}
+            />
             <DishConflictWarning value={contains} avoid={avoid} />
+            <Field
+              label="Ingredients (optional)"
+              value={ingredients}
+              onChange={(e) => setIngredients(e.target.value)}
+              placeholder="e.g. potatoes, garlic, olive oil, rosemary"
+              maxLength={2000}
+            />
           </>
         )}
         <TextAreaField

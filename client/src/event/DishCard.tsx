@@ -28,6 +28,12 @@ export function DishCard({
         <span className="muted">· {isMine ? "You" : ownerName}</span>
       </h4>
       {claim.notes && <p className="dish-notes">{claim.notes}</p>}
+      {claim.ingredients.length > 0 && (
+        <p className="dish-notes muted">
+          Ingredients:
+          {claim.ingredients.join(", ")}
+        </p>
+      )}
       <DishDietaryTags
         contains={claim.contains}
         containsCustom={claim.containsCustom}

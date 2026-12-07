@@ -94,6 +94,13 @@ router.get(
       slotGaps: slotGaps(slots),
       dietGaps: dietGapsForViewer(slots, dishes, viewer),
       avoid: avoidListForViewer(restrictions, viewerId),
+      customTags: [
+        ...new Set(
+          restrictions.flatMap((r) =>
+            r.items.filter((i) => i.kind === "custom").map((i) => i.item),
+          ),
+        ),
+      ].sort(),
     };
     res.json(summary);
   },

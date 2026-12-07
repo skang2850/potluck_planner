@@ -11,7 +11,7 @@
 // restrictions anonymous. It's the `avoid` field of the dietary-summary
 // response.
 import type { DishConflict, FoodTag } from "@potluck/shared";
-import { normalizeLabel, tagFromText } from "./foodTags";
+import { normalizeLabel } from "./foodTags";
 
 // What a claim says it contains. Matches the claims table's two arrays.
 export type ContainsValue = {
@@ -23,8 +23,6 @@ export const EMPTY_CONTAINS: ContainsValue = {
   contains: [],
   containsCustom: [],
 };
-
-const MAX_LABEL = 50;
 
 // ---------------------------------------------------------------------------
 // Editing a ContainsValue
@@ -39,38 +37,15 @@ export function toggleContainsTag(
     : { ...value, contains: [...value.contains, tag] };
 }
 
-export type AddContainsResult =
-  | { ok: true; value: ContainsValue; addedAs: "tag" | "custom"; item: string }
-  | { ok: false; error: string };
-
-// Free text that names a built-in tag ticks the tag instead.
-export function addContainsCustom(
+// Ticks or unticks one of the event's custom restriction labels.
+export function toggleContainsCustom(
   value: ContainsValue,
-  text: string,
-): AddContainsResult {
-  const tag = tagFromText(text);
-  if (tag) {
-    if (value.contains.includes(tag))
-      return { ok: false, error: "Already ticked above." };
-    return {
-      ok: true,
-      value: toggleContainsTag(value, tag),
-      addedAs: "tag",
-      item: tag,
-    };
-  }
-  const label = normalizeLabel(text);
-  if (label === "") return { ok: false, error: "Type an ingredient first." };
-  if (label.length > MAX_LABEL)
-    return { ok: false, error: "Keep it under 50 characters." };
-  if (value.containsCustom.map(normalizeLabel).includes(label))
-    return { ok: false, error: "Already listed." };
-  return {
-    ok: true,
-    value: { ...value, containsCustom: [...value.containsCustom, label] },
-    addedAs: "custom",
-    item: label,
-  };
+  label: string,
+): ContainsValue {
+  const target = normalizeLabel(label);
+  return value.containsCustom.some((c) => normalizeLabel(c) === target)
+    ? removeContainsCustom(value, target)
+    : { ...value, containsCustom: [...value.containsCustom, target] };
 }
 
 export function removeContainsCustom(

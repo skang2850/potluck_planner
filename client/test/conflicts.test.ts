@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { DishConflict } from "@potluck/shared";
 import {
   EMPTY_CONTAINS,
-  addContainsCustom,
   dishCardClass,
   draftConflicts,
   hasEventConflict,
   removeContainsCustom,
+  toggleContainsCustom,
   scopeOf,
   toggleContainsTag,
   type ContainsValue,
@@ -94,22 +94,10 @@ describe("editing contains", () => {
     expect(toggleContainsTag(on, "soy").contains).toEqual([]);
   });
 
-  it("adds custom text normalized, or ticks the tag it names", () => {
-    const a = addContainsCustom(EMPTY_CONTAINS, " Basil ");
-    expect(a).toMatchObject({ ok: true, addedAs: "custom", item: "basil" });
-
-    const b = addContainsCustom(EMPTY_CONTAINS, "Eggs");
-    expect(b).toMatchObject({ ok: true, addedAs: "tag", item: "eggs" });
-    if (b.ok)
-      expect(b.value).toEqual({ contains: ["eggs"], containsCustom: [] });
-  });
-
-  it("rejects empty, duplicates and already-ticked tags", () => {
-    const v: ContainsValue = { contains: ["eggs"], containsCustom: ["basil"] };
-    expect(addContainsCustom(v, "  ").ok).toBe(false);
-    expect(addContainsCustom(v, "BASIL").ok).toBe(false);
-    expect(addContainsCustom(v, "egg").ok).toBe(false);
-    expect(addContainsCustom(v, "x".repeat(51)).ok).toBe(false);
+  it("toggles custom labels, normalized", () => {
+    const on = toggleContainsCustom(EMPTY_CONTAINS, " Basil ");
+    expect(on.containsCustom).toEqual(["basil"]);
+    expect(toggleContainsCustom(on, "BASIL").containsCustom).toEqual([]);
   });
 
   it("removes custom text regardless of case", () => {

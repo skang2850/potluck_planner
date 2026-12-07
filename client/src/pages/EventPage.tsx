@@ -259,6 +259,7 @@ function EventBoard({ eventId }: { eventId: number }) {
           category={drawer.category}
           claim={drawer.claim}
           avoid={dietary.avoid}
+          customTags={dietary.customTags}
           onClose={closeDrawer}
           onSaved={(saved, askGroup) => {
             setDrawer(null);

@@ -101,6 +101,11 @@ export type DietarySummary = {
   // Everything I should be warned about when choosing a dish: every
   // whole_event item in the event, plus my own only_me items.
   avoid: DishConflict[];
+  // Every custom restriction label any member has (either severity), sorted.
+  // The claim form offers these as extra "contains" chips beside the built-in
+  // tags, so a dish can only list custom items someone actually avoids.
+  // Anonymous like the rest: labels only, never who listed them.
+  customTags: string[];
 };
 
 // ---------------------------------------------------------------------------
