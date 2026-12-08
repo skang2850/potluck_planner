@@ -276,7 +276,7 @@ h2 + p,
   color: var(--hover-red);
 }
 
-/* "Other foods" pills. Picked = orange, with the ⚠ badge inside. */
+/* "I also don't eat" pills. Picked = orange; no ⚠ badge. */
 .food-chip {
   display: inline-flex;
   align-items: center;
@@ -304,23 +304,15 @@ h2 + p,
   background: var(--accent);
   color: var(--forest);
 }
-.food-chip[data-on="true"] .food-chip-main {
-  padding-right: 2px;
+/* Room for the × on typed-in foods. */
+.food-chip:has(.food-chip-x) .food-chip-main {
+  padding-right: 6px;
 }
-.food-chip .avoid-badge {
-  width: 26px;
-  height: 26px;
-  margin-right: 4px;
-}
-.food-chip .avoid-badge svg {
-  width: 17px;
-  height: 17px;
-}
-.food-chip .avoid-badge-shape {
-  fill: var(--cream);
-}
-.food-chip .avoid-badge[aria-pressed="true"] .avoid-badge-shape {
-  fill: currentColor;
+/* A typed-in food's name isn't a button (its × removes it). */
+span.food-chip-main {
+  display: flex;
+  align-items: center;
+  cursor: default;
 }
 .food-chip-x {
   margin: 0 8px 0 -2px;

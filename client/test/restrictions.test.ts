@@ -6,7 +6,9 @@ import {
   MAX_CUSTOM,
   addCustom,
   coveringPresets,
+  dietsAvoiding,
   hasTag,
+  isFromDietOnly,
   isPresetCovered,
   sameRestrictions,
   selectedPresets,
@@ -259,6 +261,26 @@ describe("presets", () => {
     };
     const r = togglePreset(togglePreset(r0, GLUTEN_FREE), GLUTEN_FREE);
     expect(sameRestrictions(r, r0)).toBe(true);
+  });
+});
+
+describe("isFromDietOnly", () => {
+  it("marks only_me tags a selected diet avoids", () => {
+    const vegan = togglePreset(EMPTY_RESTRICTIONS, VEGAN);
+    expect(isFromDietOnly(vegan, "dairy")).toBe(true);
+    expect(dietsAvoiding(vegan, "dairy").map((p) => p.id)).toEqual(["vegan"]);
+    expect(isFromDietOnly(vegan, "peanuts")).toBe(false);
+  });
+
+  it("doesn't mark whole_event tags: those are allergies", () => {
+    const vegan = togglePreset(EMPTY_RESTRICTIONS, VEGAN);
+    const allergic = setTagSeverity(vegan, "dairy", "whole_event");
+    expect(isFromDietOnly(allergic, "dairy")).toBe(false);
+  });
+
+  it("doesn't mark a tag when its diet isn't fully selected", () => {
+    const r = toggleTag(EMPTY_RESTRICTIONS, "dairy");
+    expect(isFromDietOnly(r, "dairy")).toBe(false);
   });
 });
 

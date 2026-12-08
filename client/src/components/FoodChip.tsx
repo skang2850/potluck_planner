@@ -1,43 +1,31 @@
-import { AvoidBadge } from "./AvoidBadge";
-
 type Props = {
   label: string;
   pressed: boolean;
-  wholeEvent: boolean;
   title?: string;
-  onClick: () => void;
+  onClick?: () => void; // left out for typed-in foods, which have the ×
   onRemove?: () => void;
-  onToggleWholeEvent: () => void;
 };
 
-// Pill for "Other foods". Picked pills are orange and get the ⚠ badge.
-// The page decides what a tap does, as with FoodTile.
-export function FoodChip({
-  label,
-  pressed,
-  wholeEvent,
-  title,
-  onClick,
-  onRemove,
-  onToggleWholeEvent,
-}: Props) {
+// Pill for "I also don't eat". Picked pills are orange. No ⚠ badge here:
+// these are diet and preference foods, so only the guest who avoids them is
+// warned; asking the whole event is for allergies.
+export function FoodChip({ label, pressed, title, onClick, onRemove }: Props) {
   return (
     <span className="food-chip" data-on={pressed}>
-      <button
-        type="button"
-        className="food-chip-main"
-        aria-pressed={pressed}
-        title={title}
-        onClick={onClick}
-      >
-        {label}
-      </button>
-      {pressed && (
-        <AvoidBadge
-          label={label}
-          on={wholeEvent}
-          onToggle={onToggleWholeEvent}
-        />
+      {onClick ? (
+        <button
+          type="button"
+          className="food-chip-main"
+          aria-pressed={pressed}
+          title={title}
+          onClick={onClick}
+        >
+          {label}
+        </button>
+      ) : (
+        <span className="food-chip-main" title={title}>
+          {label}
+        </span>
       )}
       {onRemove && (
         <button

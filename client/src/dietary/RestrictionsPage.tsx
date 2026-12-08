@@ -30,7 +30,9 @@ import {
   EMPTY_RESTRICTIONS,
   addCustom,
   coveringPresets,
+  dietsAvoiding,
   hasTag,
+  isFromDietOnly,
   isPresetSelected,
   removeCustom,
   sameRestrictions,
@@ -251,9 +253,9 @@ export function RestrictionsPage({
     const next = severity === "whole_event" ? "only_me" : "whole_event";
     setSeverity({ kind, item, severity } as Entry, next);
   };
-  // Tapping a food steps through: off → only me → whole event → off.
-  // Typed-in foods are removed with their ×, so they only switch between
-  // only me and whole event.
+  // Tapping an allergy tile steps through: off → only me → whole event → off.
+  // "I also don't eat" has no whole-event step: its pills just turn on and
+  // off, and typed-in foods are removed with their ×.
   const cycleFood = (kind: Entry["kind"], item: string) => {
     const severity = severityOf(kind, item);
     if (kind === "tag" && !severity) {
@@ -266,6 +268,35 @@ export function RestrictionsPage({
   };
   const isWholeEvent = (kind: Entry["kind"], item: string) =>
     severityOf(kind, item) === "whole_event";
+
+  // Allergy tiles don't fill in from a diet: picking Vegan shouldn't look
+  // like a dairy allergy (Other foods still fill in). A food a diet already
+  // avoids can only go up to "ask everyone" and back down to the diet, so a
+  // tap never quietly takes a food off the diet.
+  const dietLabels = (tag: FoodTag) =>
+    joinList(dietsAvoiding(draft, tag).map((p) => p.label));
+  const cycleAllergy = (tag: FoodTag) => {
+    if (isFromDietOnly(draft, tag)) {
+      setSeverity(
+        { kind: "tag", item: tag, severity: "only_me" },
+        "whole_event",
+      );
+    } else if (
+      severityOf("tag", tag) === "whole_event" &&
+      dietsAvoiding(draft, tag).length > 0
+    ) {
+      setSeverity(
+        { kind: "tag", item: tag, severity: "whole_event" },
+        "only_me",
+      );
+    } else {
+      cycleFood("tag", tag);
+    }
+  };
+  const allergyTitle = (tag: FoodTag) =>
+    isFromDietOnly(draft, tag)
+      ? `${dietLabels(tag)} already avoids this. Tap to ask everyone to avoid it too.`
+      : FOOD_TAG_HINTS[tag];
   const notes = DIET_PRESETS.filter(
     (p) => p.note && isPresetSelected(draft, p),
   ).map((p) => p.note!);
@@ -281,7 +312,7 @@ export function RestrictionsPage({
       <p className="dt-sub">{SUBTITLE}</p>
 
       <fieldset className="dt-fieldset" disabled={saving}>
-        <legend className="dt-label">Allergies</legend>
+        <legend className="dt-label">I'm allergic to:</legend>
         <p className="dt-help food-hint">
           Tap once if you can't eat it. Tap again to ask everyone to avoid it{" "}
           <span className="food-hint-badge" aria-hidden="true">
@@ -295,10 +326,10 @@ export function RestrictionsPage({
               key={tag}
               tag={tag}
               label={FOOD_TAG_LABELS[tag]}
-              pressed={hasTag(draft, tag)}
+              pressed={hasTag(draft, tag) && !isFromDietOnly(draft, tag)}
               wholeEvent={isWholeEvent("tag", tag)}
-              title={FOOD_TAG_HINTS[tag]}
-              onClick={() => cycleFood("tag", tag)}
+              title={allergyTitle(tag)}
+              onClick={() => cycleAllergy(tag)}
               onToggleWholeEvent={() => toggleWholeEvent("tag", tag)}
             />
           ))}
@@ -306,7 +337,7 @@ export function RestrictionsPage({
       </fieldset>
 
       <fieldset className="dt-fieldset" disabled={saving}>
-        <legend className="dt-label">Diets</legend>
+        <legend className="dt-label">I am:</legend>
         <div className="dt-chipset">
           {DIET_PRESETS.map((preset) => (
             <Chip
@@ -333,17 +364,15 @@ export function RestrictionsPage({
       </fieldset>
 
       <fieldset className="dt-fieldset" disabled={saving}>
-        <legend className="dt-label">Other foods</legend>
+        <legend className="dt-label">I also don't eat:</legend>
         <div className="dt-chipset">
           {OTHER_FOOD_TAGS.map((tag) => (
             <FoodChip
               key={tag}
               label={FOOD_TAG_LABELS[tag]}
               pressed={hasTag(draft, tag)}
-              wholeEvent={isWholeEvent("tag", tag)}
               title={FOOD_TAG_HINTS[tag]}
-              onClick={() => cycleFood("tag", tag)}
-              onToggleWholeEvent={() => toggleWholeEvent("tag", tag)}
+              onClick={() => edit(toggleTag(draft, tag, "only_me"))}
             />
           ))}
           {[...draft.custom]
@@ -353,10 +382,7 @@ export function RestrictionsPage({
                 key={c.label}
                 label={itemLabel("custom", c.label)}
                 pressed
-                wholeEvent={c.severity === "whole_event"}
                 onRemove={() => edit(removeCustom(draft, c.label))}
-                onClick={() => cycleFood("custom", c.label)}
-                onToggleWholeEvent={() => toggleWholeEvent("custom", c.label)}
               />
             ))}
         </div>

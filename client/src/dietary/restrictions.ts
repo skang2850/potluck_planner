@@ -208,6 +208,30 @@ export function coveringPresets(
   return selectedPresets(r, presets).filter((p) => strictlyContains(p, preset));
 }
 
+// Selected presets that avoid `tag`, e.g. [Vegan] for dairy.
+export function dietsAvoiding(
+  r: Restrictions,
+  tag: FoodTag,
+  presets: DietPreset[] = DIET_PRESETS,
+): DietPreset[] {
+  return selectedPresets(r, presets).filter((p) => p.tags.includes(tag));
+}
+
+// The tag is on only because a selected diet avoids it: only_me (a
+// whole_event tag was set on purpose, as an allergy). The Allergies tiles
+// show these as off, so picking Vegan doesn't look like a dairy allergy.
+// The saved data is the same either way.
+export function isFromDietOnly(
+  r: Restrictions,
+  tag: FoodTag,
+  presets: DietPreset[] = DIET_PRESETS,
+): boolean {
+  const entry = r.tags.find((t) => t.tag === tag);
+  return (
+    entry?.severity === "only_me" && dietsAvoiding(r, tag, presets).length > 0
+  );
+}
+
 // Removes `tags`, keeping whole_event ones (allergy-level needs the user set
 // on purpose, not part of a diet) and any in `keep`.
 function dropTags(
