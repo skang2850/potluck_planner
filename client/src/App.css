@@ -1,0 +1,1727 @@
+/* Core frontend styles. Phone rules are at the bottom. */
+
+/* ---- layout ---- */
+/* Three columns with equal sides, so the logo is in the exact center. */
+.topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 24px;
+}
+.topbar .logo {
+  grid-column: 2;
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+}
+.topbar nav {
+  position: relative;
+  display: flex;
+  gap: 24px;
+}
+/* The sliding bar under the current page's link (see Layout.tsx). */
+.nav-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--button);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.35s cubic-bezier(0.3, 0.7, 0.2, 1),
+    width 0.35s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-bar {
+    transition: none;
+  }
+}
+.topbar nav a,
+.topbar nav button {
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  /* Navy, a little see-through when it's not the current page: warmer
+     than grey on the orange band. Weight stays fixed so hovering never
+     shifts the links (or the bar under the current one). */
+  color: var(--ink);
+  opacity: 0.72;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.topbar nav a.active,
+.topbar nav a:not(.active):hover,
+.topbar nav button:hover {
+  opacity: 1; /* the navy bar only moves on click */
+}
+.topbar-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+}
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 28px;
+}
+h1 + p,
+h2 + p,
+.page-head p,
+.profile .card p {
+  margin-top: 10px;
+}
+.centered-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  min-height: 100dvh;
+  padding: 56px 16px;
+  /* The orange band: the top 35% of the screen. The card starts on it and
+     runs past its end. The minimum keeps the title on it on short screens. */
+  --band-height: max(35dvh, 230px);
+  background: linear-gradient(
+    var(--band) var(--band-height),
+    transparent var(--band-height)
+  );
+}
+.centered-page .logo,
+.centered-page .band-title {
+  color: var(--on-band);
+}
+/* A bit bigger logo on the log in, sign up and invite pages. */
+.centered-page .logo {
+  gap: 12px;
+  font-size: 30px;
+}
+.centered-page .logo img {
+  width: 42px;
+  height: 42px;
+}
+.band-title {
+  margin-bottom: 8px;
+  font-size: 34px;
+  text-align: center;
+}
+.centered-page .card {
+  display: grid;
+  margin-top: 20px;
+  gap: 22px;
+  width: min(472px, 100%);
+  padding: 40px;
+  border-radius: calc(var(--radius) + 24px); /* rounder than the inputs */
+  border: 0;
+  box-shadow: 0 12px 32px rgba(36, 51, 42, 0.16);
+}
+/* Allergy tiles on the profile and onboarding pages: an icon in a circle
+   over the name. Hovering draws a "no" slash from top right to bottom left
+   (and removes it at once on leaving); selecting fills the circle orange,
+   keeps the slash and shows the ⚠ badge. */
+.food-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.food-tile {
+  position: relative;
+  display: grid;
+}
+/* touch-action: no double-tap zoom on phones; user-select: double-clicking
+   doesn't highlight the name. */
+.food-tile-main,
+.food-chip-main {
+  touch-action: manipulation;
+  user-select: none;
+}
+.food-tile-main {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+/* --tile-bg is also the color the slash uses to cut its gap. */
+.food-icon {
+  --tile-bg: var(--bg);
+  box-sizing: content-box;
+  padding: 14px;
+  border-radius: 50%;
+  background: var(--tile-bg);
+}
+.food-tile-main[aria-pressed="true"] .food-icon {
+  --tile-bg: var(--accent);
+  color: var(--forest);
+}
+.food-slash,
+.food-slash-gap {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.food-slash {
+  stroke: var(--hover-red);
+  stroke-width: 1.8;
+}
+.food-slash-gap {
+  stroke: var(--tile-bg);
+  stroke-width: 5;
+}
+.food-tile-main[aria-pressed="true"] .food-slash {
+  stroke: currentColor;
+}
+.food-tile-main[aria-pressed="true"] :is(.food-slash, .food-slash-gap) {
+  stroke-dashoffset: 0;
+}
+@media (hover: hover) {
+  /* The transition is only here, so the slash draws in on hover and is
+     gone instantly when the mouse leaves. */
+  .food-tile-main:hover :is(.food-slash, .food-slash-gap) {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.25s ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .food-tile-main:hover :is(.food-slash, .food-slash-gap) {
+    transition: none;
+  }
+}
+:is(.food-tile-main, .food-chip-main):disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* The ⚠ badge: outline = only you are warned; solid red = the whole event
+   is asked to avoid the food. */
+.avoid-badge {
+  display: grid;
+  place-items: center;
+  width: 28px; /* bigger than the triangle, for fingers */
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--hover-red);
+  cursor: pointer;
+}
+.avoid-badge-shape {
+  fill: var(--card);
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.avoid-badge-mark {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.avoid-badge[aria-pressed="false"] {
+  opacity: 0.55;
+}
+.avoid-badge[aria-pressed="true"] .avoid-badge-shape {
+  fill: currentColor;
+}
+.avoid-badge[aria-pressed="true"] .avoid-badge-mark {
+  stroke: var(--cream);
+}
+@media (hover: hover) {
+  .avoid-badge:hover:not(:disabled) {
+    opacity: 1;
+  }
+}
+.avoid-badge:disabled {
+  cursor: default;
+}
+/* Top-right corner of the circle: the circle is 68px wide and centered. */
+.food-tile .avoid-badge {
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 14px);
+}
+.food-hint {
+  margin: -4px 0 4px;
+}
+.food-hint-badge {
+  color: var(--hover-red);
+}
+
+/* "I also don't eat" pills. Picked = orange; no ⚠ badge. */
+.food-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.food-chip-main {
+  align-self: stretch;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.food-chip[data-on="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--forest);
+}
+/* Room for the × on typed-in foods. */
+.food-chip:has(.food-chip-x) .food-chip-main {
+  padding-right: 6px;
+}
+/* A typed-in food's name isn't a button (its × removes it). */
+span.food-chip-main {
+  display: flex;
+  align-items: center;
+  cursor: default;
+}
+.food-chip-x {
+  margin: 0 8px 0 -2px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .food-chip:has(> button.food-chip-main:hover:not(:disabled)) {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--forest);
+  }
+}
+
+.narrow {
+  max-width: 720px;
+  margin-inline: auto;
+}
+/* The allergies page (profile and after joining) is narrower. */
+.narrow:has(> .dt-restrictions),
+.profile {
+  max-width: 580px;
+}
+.section {
+  margin-top: 48px;
+}
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.row.end {
+  justify-content: flex-end;
+}
+.push-left {
+  margin-right: auto;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 24px;
+}
+.muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+.error-text {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--danger);
+  background: var(--danger-tint);
+  color: var(--danger-ink);
+}
+
+/* ---- buttons (also used on <Link>) ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.btn.primary {
+  background: var(--button);
+  color: var(--on-button);
+}
+.btn.primary:hover:not(:disabled) {
+  background: var(--button-hover);
+}
+/* Light buttons: no outline or shadow; hover fills them orange (deeper
+   than a text box you're typing in). */
+.btn.secondary {
+  background: var(--card);
+  color: var(--ink);
+  transition: background 0.15s;
+}
+.btn.secondary:hover:not(:disabled) {
+  background: var(--accent-tint-strong);
+}
+/* Like the light buttons, with red text; hover tints it red. */
+.btn.danger {
+  background: var(--card);
+  color: var(--danger-ink);
+  transition: background 0.15s;
+}
+.btn.danger:hover:not(:disabled) {
+  background: var(--danger-tint);
+}
+.btn.link {
+  min-height: 28px;
+  padding: 0 4px;
+  background: none;
+  color: var(--primary);
+  font-size: 13px;
+}
+.btn.link:hover {
+  text-decoration: underline;
+}
+/* "Edit" next to each menu category: quieter than the category name. */
+.acc-head .btn.link {
+  color: var(--muted);
+  font-weight: 600;
+}
+.acc-head .btn.link:hover {
+  color: var(--ink);
+}
+/* Red * after the label of every required field in the event forms.
+   Screen readers already announce "required" from the input itself. */
+.soft-form .field:has(:required) > :is(span, legend)::after {
+  content: " *";
+  color: var(--hover-red);
+}
+/* The same * in the poll form, plus a plain note next to it (the labels
+   there are in capitals; the note isn't). */
+.dt-req {
+  color: var(--hover-red);
+}
+.dt-label-note {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: 0.03em;
+}
+
+/* ---- forms ---- */
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field > span,
+.field > label,
+legend {
+  font-size: 13px;
+  font-weight: 650;
+}
+.field input,
+.field textarea,
+.join-form input,
+.category-row input,
+.invite-box input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.field textarea {
+  resize: vertical;
+}
+fieldset.stack {
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+.category-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px auto;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Checkbox with a bold line and a muted line under it (claim form). */
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--accent-tint);
+  cursor: pointer;
+}
+.check-row input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--button);
+}
+.check-row > span {
+  display: grid;
+  gap: 2px;
+}
+.check-row .muted {
+  font-size: 13px;
+}
+
+/* ---- create event ---- */
+.create-event {
+  max-width: 600px;
+  gap: 24px;
+  padding: 36px;
+  border: 0;
+  border-radius: calc(var(--radius) + 24px);
+  box-shadow: 0 12px 32px rgba(36, 51, 42, 0.12);
+}
+.form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.form-head h1 {
+  font-size: 24px;
+}
+/* Like the login page: an orange band across the top of the screen (behind
+   the nav bar too), and the card starting on it. Also on Profile. */
+:root:has(.create-event, .profile) {
+  background: linear-gradient(
+      var(--band) max(48dvh, 300px),
+      transparent max(48dvh, 300px)
+    )
+    var(--bg);
+}
+.icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: var(--accent-tint-strong);
+  color: var(--ink);
+}
+fieldset.field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* Date and time in one rounded box with a divider, like a single field. */
+.joined {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--accent-tint);
+}
+.soft-form .joined input {
+  border-radius: 0;
+}
+.soft-form .joined input + input {
+  border-left: 1px solid var(--line);
+}
+/* Tinted box holding the category rows; the inputs inside are lighter. */
+.panel {
+  gap: 10px;
+  padding: 18px;
+  border-radius: calc(var(--radius) + 6px);
+  background: var(--accent-tint);
+}
+/* Name box on the left; the stepper and × together on the right. */
+.category-head,
+.create-event .category-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 116px 36px;
+  align-items: center;
+  gap: 12px 6px; /* rows, then the space between the columns */
+}
+.cat-name {
+  position: relative;
+  max-width: 260px;
+}
+/* Colored dot inside the left edge of the name box. */
+.cat-dot {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.category-head {
+  padding-inline: 4px;
+  font-size: 12px;
+}
+.category-head span:nth-child(2) {
+  text-align: center;
+}
+.soft-form .panel .cat-name input {
+  min-height: 44px;
+  padding-inline: 34px 14px;
+  border-color: transparent;
+  background: var(--card);
+}
+/* − 2 + counter: small round buttons, colored like the + on the event page. */
+.stepper {
+  display: grid;
+  grid-template-columns: 26px 1fr 26px;
+  align-items: center;
+  height: 44px;
+}
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-tint-strong);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.stepper button:hover:not(:disabled) {
+  background: var(--button);
+}
+.stepper button:disabled {
+  background: none;
+  color: var(--line-strong);
+  cursor: default;
+}
+:is(.soft-form .panel, .drawer) .stepper input {
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 17px;
+  text-align: center;
+  appearance: textfield;
+}
+/* In the category window the counter sits under its label, at its own
+   size rather than a table column's. */
+.drawer .stepper {
+  width: 132px;
+}
+/* The number has no box, so no ring around it while typing. */
+:root .stepper input[type="number"]:focus {
+  outline: none;
+}
+.stepper input::-webkit-inner-spin-button,
+.stepper input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.add-row {
+  justify-self: start;
+  display: inline-flex;
+  gap: 8px;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 650;
+  cursor: pointer;
+}
+.add-row span {
+  font-size: 18px;
+  line-height: 1;
+}
+.add-row:hover {
+  text-decoration: underline;
+}
+
+/* ---- log in and sign up ---- */
+.auth-form {
+  gap: 20px;
+}
+.auth-form .field > span,
+.auth-form .field > label,
+.soft-form .field > span,
+.soft-form .field > legend {
+  color: var(--muted);
+}
+.auth-form .field input,
+.soft-form .field :is(input, textarea) {
+  min-height: 48px;
+  padding-inline: 14px;
+  border-color: transparent;
+  background: var(--accent-tint);
+}
+/* Every text box in these forms (category names included) gets the
+   softer sage ring; so do the dish and category windows below.
+   Boxes elsewhere keep the stronger orange ring from index.css. */
+:root .auth-form .field input:focus,
+:root .soft-form .field :is(input, textarea):focus {
+  outline-color: var(--accent);
+}
+/* The edit-dish and edit-category windows use the soft ring too, for
+   every text box in them (the ingredient box included). */
+:root
+  .soft-ring
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"]),
+    textarea
+  ):focus {
+  outline-color: var(--accent);
+}
+.auth-form .btn {
+  gap: 10px;
+  min-height: 48px;
+}
+/* Always the same color as the band. */
+.auth-form .btn.primary {
+  background: var(--band);
+  color: var(--on-band);
+}
+.auth-form .btn.primary:hover:not(:disabled) {
+  background: var(--band);
+  filter: brightness(1.07);
+}
+.auth-form .google-btn svg {
+  margin: 4px;
+}
+/* Only the border changes on hover. */
+.auth-form .google-btn:hover:not(:disabled) {
+  border-color: var(--line-hover);
+  background: var(--card);
+}
+.password-box {
+  position: relative;
+}
+.auth-form .password-box input {
+  padding-right: 52px;
+}
+.password-box button {
+  position: absolute;
+  inset: 0 4px 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.password-box button:hover {
+  color: var(--ink);
+}
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.or-divider::before,
+.or-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line-strong);
+}
+.auth-switch {
+  text-align: center;
+}
+.auth-switch a {
+  font-weight: 700;
+}
+
+/* ---- profile ---- */
+.profile > .card,
+.profile > .dt-card {
+  border: 0;
+}
+
+/* ---- typing effect (components/TypingText.tsx) ---- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.untyped {
+  visibility: hidden;
+}
+.typing-cursor {
+  display: inline-block;
+  width: 3px;
+  height: 1em;
+  margin-right: -3px;
+  background: var(--button);
+  vertical-align: -0.12em;
+}
+/* An orange cursor would be invisible on the orange band. */
+.centered-page .typing-cursor {
+  background: currentColor;
+}
+
+/* ---- dashboard ---- */
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 32px;
+}
+.join-form {
+  display: flex;
+  flex: 0 1 430px;
+  gap: 14px;
+}
+.join-form .btn {
+  flex: none;
+}
+/* No outline on the invite box; its cream fill shows on the orange page. */
+.join-form input {
+  border-color: transparent;
+}
+
+/* Hosting and Joined side by side; stacked on narrow screens. */
+.home-boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+  max-width: 1000px;
+  margin: 48px auto 0;
+  text-align: left;
+}
+.home-box {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.home-box-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.count {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--accent-tint-strong);
+  font-size: 13px;
+  font-weight: 650;
+}
+.event-rows {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.event-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--accent-tint);
+  color: inherit;
+  text-decoration: none;
+}
+.event-row:hover {
+  background: var(--accent-tint-strong);
+}
+/* Little calendar page: month on top, day underneath. */
+.date-badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--button);
+  color: var(--on-button);
+  line-height: 1.1;
+}
+/* Events you host get a navy square with orange text; ones you joined
+   keep the orange square with navy text. */
+.home-box.is-host .date-badge {
+  background: var(--forest);
+  color: var(--button); /* the same orange as the joined squares */
+}
+.date-badge span {
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+.date-badge b {
+  font-size: 20px;
+}
+.event-row-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.event-row-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* An icon in front of the date and the place. The text after it still
+   cuts off with "…" when the row is too narrow. */
+.event-row-text > .meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.event-row-text > .meta > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meta-icon {
+  flex: none;
+}
+/* Time, then the name, then the place. */
+.event-row-text .muted {
+  font-size: 13px;
+}
+.event-row-text > .muted:first-child {
+  font-size: 12px;
+  font-weight: 650;
+}
+.tag {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--danger-tint);
+  color: var(--danger-ink);
+  font-size: 11px;
+  font-weight: 650;
+  vertical-align: 2px;
+}
+@media (max-width: 760px) {
+  .home-boxes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- event page ---- */
+/* Date and place under the title, each with its icon. */
+.event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.centered .event-meta {
+  justify-content: center;
+}
+.event-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Event name and its pencil; the invite pill sits under them. */
+/* The name is centered on its own; the pencil hangs just past its end,
+   so it doesn't push the name off center. The side margins leave room
+   for the pencil when a long name fills the line. */
+.title-row {
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 96px);
+  margin-inline: auto;
+}
+/* Full width, so the limit above is measured against the page, not the
+   shorter lines under the title (which made long names wrap early). */
+.centered .page-head > div {
+  width: 100%;
+}
+.title-row h1 {
+  min-width: 0;
+}
+.title-row > .icon-btn {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  margin-left: 8px;
+  transform: translateY(-50%);
+}
+/* The invite pill: [ticket CODE | link Copy link]. */
+.invite-box {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0 34px; /* room before the date, place and guests */
+}
+.invite-box input {
+  flex-basis: 100%;
+}
+.invite-chip {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 13px;
+}
+.invite-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 14px;
+  letter-spacing: 0.06em;
+}
+.invite-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: stretch;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.invite-copy:hover {
+  background: var(--accent-tint-strong);
+}
+/* "Cancel event" in the edit drawer: red, pushed to the far left. */
+.btn.link.cancel-event {
+  margin-right: auto;
+  color: var(--danger-ink);
+}
+/* "+ Add category" under the menu (hosts). */
+.menu-box > .add-row {
+  justify-self: center;
+  align-self: center;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 18px;
+}
+.column-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.column-head h3 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.column-head span {
+  flex: none;
+  font-size: 13px;
+}
+.progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition:
+    width 0.3s ease,
+    background 0.3s ease;
+}
+/* Nothing claimed yet: the whole bar is red. Some claimed: orange.
+   All claimed: green. */
+.progress[data-level="empty"] {
+  background: #e8a294; /* a soft red */
+}
+.progress[data-level="empty"] span {
+  display: none; /* no fill yet, just the red track */
+}
+.progress[data-level="full"] span {
+  background: var(--green);
+}
+.heads-up {
+  color: var(--amber-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.dish-notes {
+  margin-top: 4px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.dish-actions {
+  margin: 12px 0 0 -4px;
+}
+/* Round + under each category's dishes. */
+.claim-btn {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-tint-strong);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.claim-btn:hover {
+  background: var(--button);
+}
+
+/* Menu categories as accordion rows (event/CategoryColumn.tsx). */
+/* ".centered" in the selector so this wins over the centered-page rules. */
+.centered .board-box .columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.centered .board-box .acc {
+  min-width: 0;
+}
+.acc {
+  gap: 0;
+  padding: 0;
+  text-align: left;
+}
+.acc-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 14px;
+}
+.acc-toggle {
+  display: grid;
+  /* The name keeps its width; the progress bar gets what is left. */
+  grid-template-columns: minmax(auto, 1fr) minmax(0, 140px) auto;
+  align-items: center;
+  flex: 1;
+  gap: 18px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.acc-title {
+  overflow-wrap: break-word; /* whole words, never one letter per line */
+}
+.acc-progress {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.acc-progress .muted {
+  font-size: 12px;
+  font-weight: 650;
+  text-align: right;
+}
+.acc-chevron {
+  color: var(--muted);
+  transition: transform 0.25s ease;
+}
+.acc.is-open .acc-chevron {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .acc-toggle:hover .acc-chevron {
+    color: var(--ink);
+  }
+}
+/* Slides open: the row's height goes from 0 to its content's height. */
+.acc-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease;
+}
+.acc.is-open .acc-body {
+  grid-template-rows: 1fr;
+}
+.acc-inner {
+  display: grid;
+  /* One dish per row, narrower than the category and centered; + under it. */
+  grid-template-columns: minmax(0, 340px);
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 18px;
+  text-align: center;
+}
+.acc.is-open .acc-inner {
+  padding-bottom: 18px;
+}
+.acc-inner > .heads-up,
+.acc-inner > .claim-btn {
+  grid-column: 1 / -1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .acc-body,
+  .acc-chevron {
+    transition: none;
+  }
+}
+
+/* Menu and polls each sit in a soft box, lighter than the page, so the
+   cards inside still stand out. */
+.board-box {
+  padding: 28px 24px;
+  border-radius: calc(var(--radius-card) + 6px);
+  background: rgba(250, 246, 236, 0.55);
+}
+/* No outlines on the event page's boxes: the fill alone separates them.
+   A dish that conflicts with someone's allergy keeps its red outline. */
+:root .board-box :is(.card, .dt-card, .dt-poll, .dt-poll-option),
+:root .board-box .dt-dish-card:not(.is-conflict) {
+  border: 0;
+}
+/* Poll options drew a ring on hover; the deeper fill is enough. */
+@media (hover: hover) {
+  :root .board-box .dt-poll-option:hover:not(:disabled) {
+    box-shadow: none;
+  }
+}
+/* The menu is the page's one big box. */
+.menu-box {
+  width: min(640px, 100%);
+  margin-inline: auto;
+}
+
+/* A dish's polls sit at the bottom of its card (social/DishPolls.tsx),
+   with no box of their own: the answers are cream rows on the orange
+   card. A closed category shows "1 poll" next to its name. */
+.dish-polls {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(79, 107, 72, 0.18);
+}
+:root .board-box .dish-polls .dt-poll {
+  padding: 0;
+  background: none;
+}
+:root .board-box .dish-polls .dt-poll-option {
+  background: var(--card);
+}
+:root .board-box .dish-polls .dt-poll-fill {
+  background: var(--accent-tint-strong);
+}
+:root .board-box .dish-polls .dt-poll-option[aria-pressed="true"] {
+  box-shadow: none;
+}
+:root .board-box .dish-polls .dt-poll-form {
+  margin: 0;
+  padding: 16px 18px;
+  border: 0;
+  background: var(--card);
+}
+.dish-ask {
+  justify-self: start;
+  font-weight: 650;
+}
+.acc-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.acc-polls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-tint);
+  color: #4f6b48;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* The "Dairy-free event" banner: as wide as the menu, not the page. */
+:root .centered > .dt-banner {
+  flex-wrap: wrap;
+  align-items: center;
+  width: min(640px, 100%);
+  margin-inline: auto;
+  justify-content: center; /* the whole group sits in the middle */
+  gap: 6px 44px; /* wide space between the title and the sentences */
+  border: 0;
+  /* Dark red (the "Cancel event" red) with peachy-orange text, the same
+     color as the title. */
+  background: var(--danger-ink);
+  color: var(--accent-tint-strong);
+  text-align: left;
+}
+/* One sentence per line, both starting at the same spot. On a phone the
+   pair drops under the title. */
+.dt-banner-text {
+  display: grid;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+/* Phones: everything starts at the left, sentences under the title. */
+@media (max-width: 560px) {
+  :root .centered > .dt-banner {
+    justify-content: flex-start;
+  }
+  .dt-banner-text {
+    flex-basis: 100%;
+  }
+}
+:root .centered > .dt-banner .dt-alert-title {
+  color: var(--accent-tint-strong);
+}
+:root .centered > .dt-banner .dt-icon {
+  background: var(--accent-tint-strong);
+  color: var(--danger-ink);
+}
+.dt-banner .dt-alert-title {
+  flex: none;
+  margin-left: -32px; /* close to its ! (the gap above is for the text) */
+  margin-right: 0;
+}
+
+/* ---- centered pages: the dashboard and the event page ---- */
+.centered,
+.centered .dt-dish-tags,
+.centered .dt-banner,
+.centered .dt-polls,
+.centered .dt-poll {
+  text-align: center;
+}
+.centered .page-head {
+  flex-direction: column;
+  align-items: center;
+}
+.centered .row,
+.centered .home-actions,
+.centered .column-head,
+.centered .dt-banner,
+.centered .dt-pills,
+.centered .dt-line {
+  justify-content: center;
+}
+.centered .column-head h3 {
+  flex: 0 1 auto;
+}
+.centered .dish-actions {
+  margin-left: 0;
+}
+/* Flex instead of grid, so a half-full last row is centered too. */
+.centered .columns,
+.centered .dt-poll-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.centered .dt-poll {
+  flex: 0 1 340px;
+  min-width: 0;
+}
+.centered .column {
+  flex: 0 1 256px;
+  min-width: 0;
+}
+.centered .dt-polls-head,
+.centered .dt-poll-head {
+  flex-direction: column;
+  align-items: center;
+}
+.centered .dt-poll-foot,
+.centered .dt-poll-actions,
+.centered .dt-poll-confirm {
+  justify-content: center;
+  margin-inline: auto;
+}
+/* Forms stay left-aligned: they're easier to fill in that way. */
+.centered .drawer,
+.centered .dt-poll-form {
+  text-align: left;
+}
+.centered .drawer .row.end {
+  justify-content: flex-end;
+}
+
+/* ---- drawer: a pop-up card in the middle of the screen ----
+   (Was a panel sliding in from the right edge.) On phones it rises from
+   the bottom instead, where thumbs reach it. */
+.drawer {
+  width: min(520px, calc(100% - 32px));
+  max-width: none;
+  height: fit-content; /* "auto" would stretch a modal to the full screen */
+  max-height: min(88dvh, 860px);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: calc(var(--radius) + 16px);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(28, 40, 32, 0.28);
+  animation: drawer-pop 0.2s ease-out;
+}
+@keyframes drawer-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@media (max-width: 560px) {
+  .drawer {
+    width: 100%;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: calc(var(--radius) + 12px) calc(var(--radius) + 12px) 0 0;
+    animation-name: drawer-rise;
+  }
+}
+@keyframes drawer-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation: none;
+  }
+}
+.drawer::backdrop {
+  background: rgba(28, 40, 32, 0.5);
+}
+.drawer-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+.drawer-close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.drawer-close:hover {
+  background: var(--bg);
+}
+.drawer-body {
+  padding: 20px 24px;
+}
+
+/* ---- tablets and phones: logo and icons on one row, links below ---- */
+@media (max-width: 900px) {
+  .topbar-right {
+    display: contents;
+  }
+  .topbar .logo {
+    grid-row: 1;
+  }
+  .topbar-tools {
+    grid-area: 1 / 3;
+  }
+  .topbar nav {
+    grid-area: 2 / 1 / auto / -1;
+    justify-content: center;
+  }
+}
+
+/* ---- phones ---- */
+@media (max-width: 560px) {
+  /* Phones: name and ⌄ on top, the progress bar on its own line below. */
+  .acc-toggle {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 10px;
+    padding: 14px 14px 16px;
+  }
+  .acc-toggle .acc-progress {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .acc-head {
+    padding-right: 8px;
+  }
+  .acc-inner {
+    padding-inline: 12px;
+  }
+  .board-box {
+    padding: 22px 14px;
+  }
+  .create-event {
+    padding: 26px 20px;
+  }
+  .panel {
+    padding: 14px 12px;
+  }
+  .category-head,
+  .create-event .category-row {
+    grid-template-columns: minmax(0, 1fr) 100px 32px;
+    gap: 6px;
+  }
+  .food-tiles {
+    gap: 8px;
+  }
+  .food-tile-main {
+    font-size: 13px;
+  }
+  .food-icon {
+    padding: 11px;
+  }
+  .topbar {
+    padding: 10px 16px;
+  }
+  .centered .column,
+  .centered .dt-poll {
+    flex-basis: 100%;
+  }
+  .page {
+    padding: 20px 16px 64px;
+  }
+  .card {
+    padding: 18px;
+  }
+  .centered-page .card {
+    padding: 30px 28px;
+  }
+  .join-form {
+    flex-basis: 100%;
+  }
+  .home-actions > .btn {
+    width: 100%;
+  }
+  .invite-box {
+    width: 100%;
+  }
+}
+
+/* "Contains" chips in the claim form, colored like the allergy circles on
+   the Profile page: light orange with no outline, darker orange once picked
+   (never red: containing dairy isn't a warning). Hover previews the pick. */
+:root .dt-picker .dt-chip {
+  border-color: transparent;
+  background: var(--bg);
+  color: var(--ink);
+}
+:root .dt-picker .dt-chip.tone-red:is([aria-pressed="true"], .is-on) {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--ink);
+}
+:root .dt-picker .dt-chip .dt-x {
+  color: inherit;
+}
+@media (hover: hover) {
+  :root .dt-picker .dt-chip.tone-red:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--ink);
+  }
+}
+
+/* Dish cards on the menu: everyone's dishes get a light orange box, yours
+   a deeper one. A dish that clashes with someone's allergy keeps its red. */
+:root .board-box .dt-dish-card:not(.is-conflict) {
+  background: var(--accent-tint);
+}
+:root .board-box .dt-dish-card.is-mine:not(.is-conflict) {
+  background: var(--accent-tint-strong);
+}
+/* What a dish contains: calm cream pills with dark text, not red. Only a
+   food that clashes with someone's allergy stays red. */
+:root .board-box .dt-pill:not(.is-conflict) {
+  background: var(--card);
+  color: var(--ink);
+}
+
+/* Error on the invite page (e.g. a wrong code): styled like the
+   "Peanut-free event" banner, dark red with peach text and a ! circle. */
+.centered-page .card > .error-text {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 0;
+  background: var(--danger-ink);
+  color: var(--accent-tint-strong);
+}
+.centered-page .card > .error-text::before {
+  content: "!";
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-tint-strong);
+  color: var(--danger-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+/* "Go to my events": a little bolder on hover. */
+.back-link {
+  font-weight: 500;
+  transition: font-weight 0.15s;
+}
+.back-link:hover {
+  font-weight: 750;
+}
+
+/* The top of My events and of an event page (.hero) sits on the orange
+   band from the login page. The band starts behind the nav bar, spans the
+   whole window and ends a little under the hero, so it never cuts through
+   the boxes below. */
+.hero {
+  position: relative;
+  padding-bottom: 8px;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -200px; /* up past the nav bar and the page's top padding */
+  bottom: -40px;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
+  background: var(--band);
+}
+html {
+  overflow-x: clip; /* the band is 100vw wide, which counts the scrollbar */
+}
+/* Clear the band's bottom edge, leaving 32px under it. */
+.centered > .hero + * {
+  margin-top: 72px;
+}
+.stack.centered > .hero + * {
+  margin-top: 44px; /* the stack already adds 28px */
+}
+/* On the band, orange things would vanish: the main button goes navy and
+   the nav bar's underline goes navy too. */
+.hero .btn.primary {
+  background: var(--forest);
+  color: var(--cream);
+}
+.hero .btn.primary:hover:not(:disabled) {
+  background: #3a4d40;
+}
+:root:has(.hero, .create-event, .profile) .nav-bar {
+  background: var(--ink);
+}
+
+/* On the event page's orange band, the guests and description are navy
+   (the grey was dull and hard to read on orange); the description is a
+   little smaller, so the lines still step down in importance. */
+.hero .event-meta.muted,
+.hero > div > p.muted {
+  color: var(--ink);
+}
+.hero > div > p.muted:not(.event-meta) {
+  font-size: 14px;
+}
