@@ -11,7 +11,10 @@ import {
 // Request body validation shared by the client and the routes.
 
 describe("CreateEventBody", () => {
-  const valid = { name: "Friendsgiving", startTime: "2026-12-05T18:00:00.000Z" };
+  const valid = {
+    name: "Friendsgiving",
+    startTime: "2026-12-05T18:00:00.000Z",
+  };
 
   it("parses startTime into a Date", () => {
     const body = CreateEventBody.parse(valid);
@@ -50,9 +53,9 @@ describe("UpdateEventBody", () => {
   });
 
   it("accepts null to clear the description or location", () => {
-    expect(UpdateEventBody.parse({ description: null, location: null })).toEqual(
-      { description: null, location: null },
-    );
+    expect(
+      UpdateEventBody.parse({ description: null, location: null }),
+    ).toEqual({ description: null, location: null });
   });
 
   it("keeps the create rules for fields that are sent", () => {
@@ -140,8 +143,10 @@ describe("CreateClaimBody", () => {
         .success,
     ).toBe(false);
     expect(
-      CreateClaimBody.safeParse({ dishName: "Pie", contains: ["dairy", "dairy"] })
-        .success,
+      CreateClaimBody.safeParse({
+        dishName: "Pie",
+        contains: ["dairy", "dairy"],
+      }).success,
     ).toBe(false);
   });
 });
@@ -159,9 +164,9 @@ describe("UpdateClaimBody", () => {
   });
 
   it("keeps the create rules for fields that are sent", () => {
-    expect(UpdateClaimBody.safeParse({ contains: ["soy", "soy"] }).success).toBe(
-      false,
-    );
+    expect(
+      UpdateClaimBody.safeParse({ contains: ["soy", "soy"] }).success,
+    ).toBe(false);
     expect(UpdateClaimBody.safeParse({ dishName: "  " }).success).toBe(false);
   });
 });

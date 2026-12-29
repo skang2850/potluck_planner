@@ -81,7 +81,10 @@ describe("toCategoryDetail", () => {
   });
 
   it("converts each claim with toClaimDetail", () => {
-    const detail = toCategoryDetail({ ...category, claims: [claim({ id: 100 })] });
+    const detail = toCategoryDetail({
+      ...category,
+      claims: [claim({ id: 100 })],
+    });
     expect(detail.claims).toEqual([toClaimDetail(claim({ id: 100 }))]);
   });
 
